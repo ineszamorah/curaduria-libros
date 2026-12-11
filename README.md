@@ -17,8 +17,15 @@ Libros que leí, amé y recomiendo, en un lienzo infinito que se explora arrastr
 
 Un solo `index.html` con HTML, CSS y JavaScript sin dependencias (solo Google Fonts).
 
-Las reacciones se comparten entre visitantes cuando la página corre como artifact de Claude.
-Fuera de ahí (por ejemplo en GitHub Pages) se guardan en el `localStorage` de cada navegador.
+## Reacciones y recomendaciones
+
+- Como artifact de Claude: se guardan en la base de datos del artifact.
+- En GitHub Pages: se guardan en **Supabase** (`supabase.sql` crea la tabla y las reglas). Cada navegador
+  entra con una sesión anónima y solo puede tener una reacción por libro; solo puede editar o borrar lo suyo.
+- Sin Supabase configurado: se guardan en el `localStorage` de cada navegador.
+
+Para activar Supabase: ejecutar `supabase.sql` en el SQL Editor, activar *Anonymous sign-ins*
+en Authentication y pegar la publishable key en `SB_KEY` dentro de `index.html`.
 
 ## Verlo en local
 

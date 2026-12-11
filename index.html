@@ -162,8 +162,11 @@ dt{color:var(--mute)}dd{margin:0}
 </aside>
 <canvas id="dust" aria-hidden="true"></canvas>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 {
+/* Supabase: pega aquí la publishable key de tu proyecto */
+const SB_URL="https://lqooljdkigglasubhxci.supabase.co",SB_KEY="";
 const THEMES={peru:"Perú",poesia:"Poesía",ensayo:"Ensayo",diseno:"Diseño y color",novela:"Novela y cuento",ideas:"Ideas y espíritu"};
 const B=[
 ["Los ríos profundos","José María Arguedas",1958,"peru","El quechua y el castellano peleándose dentro de cada frase.",["infancia","Andes","lengua"]],
@@ -371,31 +374,61 @@ function renderReact(){
   const ids=[...new Set(a.recs.map(r=>r.uid).filter(u=>u!==uid&&u!=='me'))];
   if(ucap&&ids.length)ucap.profiles(ids).then(ps=>{el.querySelectorAll('b[data-u]').forEach(b=>{const p=ps&&ps[b.dataset.u];if(p&&b.textContent!=='Tú')b.textContent=p.name||'Alguien'})}).catch(()=>{});
 }
-function save(){
+let sb=null;
+async function sbLoad(){
+  const {data,error}=await sb.from('reactions').select('book_id,user_id,reaction,rec');
+  if(error)throw error;
+  all=new Map();
+  for(const r of data){const bk=all.get(r.user_id)||{};bk[r.book_id]={r:r.reaction||null,rec:r.rec||''};all.set(r.user_id,bk)}
+  if(all.has(uid))mine=JSON.parse(JSON.stringify(all.get(uid)));
+  renderReact();
+}
+function save(id){
   for(const k in mine){const m=mine[k];if(!m.r&&!m.rec)delete mine[k]}
   renderReact();
-  if(local||!db){saveLocal();return}
+  if(local){saveLocal();return}
+  const m=mine[id];
+  if(sb){
+    wq=wq.then(()=>m?sb.from('reactions').upsert({book_id:id,user_id:uid,reaction:m.r||null,rec:m.rec||null,updated_at:new Date().toISOString()},{onConflict:'book_id,user_id'})
+      :sb.from('reactions').delete().eq('book_id',id).eq('user_id',uid)).then(r=>{if(r.error)throw r.error;return sbLoad()}).catch(()=>{local=true;saveLocal();renderReact()});
+    return;
+  }
+  if(!db){saveLocal();return}
   wq=wq.then(()=>db.doc('reactions/'+uid).set({books:JSON.parse(JSON.stringify(mine))})).catch(e=>{if(e&&e.code==='invalid_argument'){local=true;saveLocal();renderReact()}});
 }
 sBody.addEventListener('click',e=>{
   const sp=e.target.closest('.spo');if(sp){sp.classList.add('open');return}
   if(!cur)return;const m=mine[cur.id]=mine[cur.id]||{};
-  const rb=e.target.closest('.rb');if(rb){m.r=m.r===rb.dataset.r?null:rb.dataset.r;save();return}
-  if(e.target.closest('[data-send]')){const t=document.getElementById('recT').value.trim();typing=false;if(t){m.rec=t.slice(0,160);save()}return}
-  if(e.target.closest('[data-del]')){delete m.rec;save()}
+  const rb=e.target.closest('.rb');if(rb){m.r=m.r===rb.dataset.r?null:rb.dataset.r;save(cur.id);return}
+  if(e.target.closest('[data-send]')){const t=document.getElementById('recT').value.trim();typing=false;if(t){m.rec=t.slice(0,160);save(cur.id)}return}
+  if(e.target.closest('[data-del]')){delete m.rec;save(cur.id)}
 });
 sBody.addEventListener('keydown',e=>{const sp=e.target.closest&&e.target.closest('.spo');if(sp&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sp.classList.add('open')}});
 sBody.addEventListener('focusin',e=>{if(e.target.id==='recT')typing=true});
 sBody.addEventListener('focusout',e=>{if(e.target.id==='recT'){typing=false;if(pending&&!e.target.value.trim()){pending=false;renderReact()}}});
 (async()=>{
-  try{if(!(window.claude&&claude.use))return;db=await claude.use('db');ucap=await claude.use('user');uid=ucap?await ucap.id():null}catch(e){return}
-  if(!db||!uid)return;
-  local=false;renderReact();
-  db.collection('reactions').onSnapshot(snap=>{
-    all=new Map(snap.docs.map(d=>[d.id,(d.data()||{}).books||{}]));
-    if(all.has(uid))mine=JSON.parse(JSON.stringify(all.get(uid)));
-    renderReact();
-  },()=>{local=true;renderReact()});
+  if(window.claude&&claude.use){
+    try{db=await claude.use('db');ucap=await claude.use('user');uid=ucap?await ucap.id():null}catch(e){db=null}
+    if(db&&uid){
+      local=false;renderReact();
+      db.collection('reactions').onSnapshot(snap=>{
+        all=new Map(snap.docs.map(d=>[d.id,(d.data()||{}).books||{}]));
+        if(all.has(uid))mine=JSON.parse(JSON.stringify(all.get(uid)));
+        renderReact();
+      },()=>{local=true;renderReact()});
+      return;
+    }
+    db=null;
+  }
+  if(!SB_KEY||!window.supabase)return;
+  try{
+    sb=supabase.createClient(SB_URL,SB_KEY);
+    let {data:{session}}=await sb.auth.getSession();
+    if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+    uid=session.user.id;local=false;
+    const old=mine;await sbLoad();
+    if(!all.has(uid)&&Object.keys(old).length){mine=old;for(const k in old)save(+k)}
+  }catch(e){sb=null;local=true;renderReact()}
 })();
 
 /* reading now / queue */
