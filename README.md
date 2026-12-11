@@ -2,6 +2,8 @@
 
 Libros que leí, amé y recomiendo, en un lienzo infinito que se explora arrastrando.
 
+**Verla publicada:** https://curaduria-libros-ineszamora.vercel.app/
+
 
 ## Qué hace
 
