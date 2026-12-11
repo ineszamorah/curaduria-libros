@@ -2,7 +2,6 @@
 
 Libros que leí, amé y recomiendo, en un lienzo infinito que se explora arrastrando.
 
-Exploración personal inspirada en la vista Canvas de [pdimagearchive.org](https://pdimagearchive.org).
 
 ## Qué hace
 
