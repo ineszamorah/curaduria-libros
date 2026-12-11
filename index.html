@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La curaduría de Ines · libros</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Archivo:wght@400;500;700;800&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: quiet archive, curatorial, objects first and words only on demand
+IDEA: a reading-room table that never ends: books laid out in loose columns you drag around
+PICTURE: the canvas itself, endless masonry of typographic covers at true proportions
+COLOUR and TYPE: warm grey ground, near-black ink, one ultramarine accent; Newsreader for titles, Archivo for UI
+LAYOUT: full-bleed canvas, floating pill controls top, side sheet (bottom sheet on phone) for the ficha
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#e9e7e2,#151514);--ink:light-dark(#171716,#efede8);--mute:light-dark(#6b6862,#9d9a93);
+  --panel:light-dark(#fbfaf8,#1f1f1d);--line:light-dark(#d6d3cc,#33322f);--acc:light-dark(#2335d9,#8e9bff);
+  --shadow:light-dark(rgba(30,25,15,.18),rgba(0,0,0,.55))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+#stage.drag{cursor:grabbing}
+.it{position:absolute;left:0;top:0;will-change:transform}
+.it.new{animation:fi .5s ease-out both}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.cv{position:relative;width:100%;height:100%;overflow:hidden;border-radius:2px 4px 4px 2px;
+  box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 22px -12px var(--shadow);transition:transform .25s ease,box-shadow .25s ease}
+.cv::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7%;background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,255,255,.08) 60%,transparent);z-index:2;pointer-events:none}
+.it:hover .cv{transform:translateY(-3px);box-shadow:0 1px 0 rgba(0,0,0,.06),0 18px 30px -14px var(--shadow)}
+.cv .t{font-family:Newsreader,Georgia,serif;line-height:1.02;letter-spacing:-.01em}
+.cv .a{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:500;letter-spacing:.02em}
+.cv>*{position:absolute}
+.lbl{width:100%;padding:18px 4px 6px;border-top:2px solid var(--ink)}
+.lbl b{display:block;font:600 26px/1.05 Newsreader,Georgia,serif}
+.lbl span{font-size:13px;color:var(--mute)}
+.cap{margin-top:8px;font-size:13px;line-height:1.3;color:var(--mute);opacity:0;transition:opacity .2s}
+.it:hover .cap{opacity:1}
+/* top controls */
+.bar{position:fixed;z-index:10;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;gap:10px;align-items:center;justify-content:space-between;pointer-events:none;flex-wrap:wrap}
+.pill{pointer-events:auto;display:flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:0 6px 18px -10px var(--shadow)}
+.brand{padding:4px 12px 4px 14px;font:600 18px/1.1 Newsreader,Georgia,serif;white-space:nowrap}.brand small{display:block;font:400 12px/1.3 Archivo,sans-serif;color:var(--mute)}
+.seg{border:0;background:none;border-radius:999px;padding:0 14px;height:36px;font-size:14px;font-weight:500;color:var(--mute);cursor:pointer;white-space:nowrap}
+.seg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg:focus-visible,.ib:focus-visible,.row:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hint{position:fixed;z-index:5;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;color:var(--mute);white-space:nowrap;pointer-events:none;transition:opacity .6s}
+/* sheet css */
+#sheet{position:fixed;z-index:30;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--panel);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 40px -30px var(--shadow)}
+#sheet.on{transform:none}
+.sh{flex:1;overflow-y:auto;padding:24px 28px 32px}
+.shtop{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 0}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer;font-size:18px;display:grid;place-items:center}
+.big{width:62%;margin:8px auto 26px}
+.chip{display:inline-block;font-size:13px;font-weight:500;color:var(--acc);border:1px solid currentColor;border-radius:999px;padding:2px 10px;margin:0 6px 6px 0}
+.sh h2{font:600 34px/1.05 Newsreader,Georgia,serif;margin:8px 0 6px;text-wrap:balance}
+.meta{color:var(--mute);margin:0 0 20px}
+.note{font:400 19px/1.5 Newsreader,Georgia,serif;border-left:2px solid var(--acc);padding-left:16px;margin:0 0 22px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 22px;font-size:14px}
+dt{color:var(--mute)}dd{margin:0}
+.nav{display:flex;gap:8px;border-top:1px solid var(--line);padding:12px 14px max(12px,env(safe-area-inset-bottom))}
+.nav button{flex:1;height:44px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;font-size:14px}
+#veil{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s}
+#veil.on{opacity:1;pointer-events:auto}
+.now{position:absolute;z-index:3;top:-9px;right:-6px;background:var(--acc);color:#fff;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;box-shadow:0 4px 10px -4px var(--shadow)}
+.nowc{display:inline-block;background:var(--acc);color:#fff;font-size:13px;font-weight:500;padding:3px 11px;border-radius:999px;margin-bottom:4px}
+.sh .note{font:italic 400 20px/1.5 Newsreader,Georgia,serif;border:0;padding:0;margin:14px 0 26px}
+.sig{display:block;font:500 14px/1 Archivo,sans-serif;font-style:normal;color:var(--mute);margin-top:12px}
+.spo{filter:blur(5px);cursor:pointer;transition:filter .35s;border-radius:4px;background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.spo.open{filter:none;background:none;cursor:auto}
+.spoh{font:500 12px/1 Archivo,sans-serif;font-style:normal;color:var(--acc);margin-right:6px;vertical-align:2px}
+#react h4{font:600 22px/1.1 Newsreader,Georgia,serif;margin:0 0 12px;padding-top:18px;border-top:1px solid var(--line)}
+.rgrid{display:flex;flex-wrap:wrap;gap:8px}
+.rb{min-height:44px;border:1px solid var(--line);background:none;border-radius:999px;padding:0 16px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .2s,color .2s,transform .15s}
+.rb:active{transform:scale(.96)}
+.rb span{font-variant-numeric:tabular-nums;color:var(--mute)}
+.rb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rb[aria-pressed=true] span{color:inherit;opacity:.7}
+.rb:focus-visible,.send:focus-visible,.lnk:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rec{margin-top:14px}
+.rec summary{cursor:pointer;color:var(--acc);font-weight:500;font-size:15px;min-height:44px;display:flex;align-items:center;list-style:none}
+.rec summary::-webkit-details-marker{display:none}
+.rec summary::before{content:"+";margin-right:8px;font-size:18px}
+.rec details[open] summary::before{content:"–"}
+.rec textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,sans-serif;padding:12px 14px;resize:vertical}
+.send{margin-top:8px;height:44px;border:0;border-radius:999px;background:var(--acc);color:#fff;padding:0 18px;font-size:14px;font-weight:500;cursor:pointer}
+.mine{font-size:15px;color:var(--mute);margin:0}
+.lnk{border:0;background:none;color:var(--acc);text-decoration:underline;cursor:pointer;font-size:14px;padding:6px}
+.recs{margin-top:18px}
+.recs h5{font-size:13px;font-weight:500;color:var(--mute);margin:0 0 8px}
+.recs p{margin:0 0 10px;font-size:15px;line-height:1.45}
+.recs b{font-weight:600;margin-right:6px}
+#sheet.dissolve{-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--p)*130% - 30%),#000 calc(var(--p)*130% - 27%));mask-image:linear-gradient(90deg,transparent calc(var(--p)*130% - 30%),#000 calc(var(--p)*130% - 27%))}
+#dust{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
+
+.q{background:var(--ink);color:var(--bg)}
+.reading{position:fixed;z-index:6;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px;box-shadow:0 10px 24px -14px var(--shadow);max-width:calc(100% - 28px)}
+.rd{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;border:0;background:none;border-radius:12px;padding:6px 12px 6px 6px;cursor:pointer;text-align:left;min-height:44px}
+.rd:hover{background:var(--bg)}.rd:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rd small{display:block;font-size:12px;color:var(--acc);font-weight:500}
+.rd b{display:block;font:600 15px/1.2 Newsreader,Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd+.rd{border-left:1px solid var(--line);border-radius:0 12px 12px 0}
+.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 74px)}
+@media(max-width:600px){.reading{right:max(14px,env(safe-area-inset-right))}.rd{flex:1}.rd b{font-size:14px}.hint{font-size:12px}}
+/* catalogue list */
+#cat{position:fixed;inset:0;z-index:8;background:var(--bg);overflow-y:auto;display:none;padding:calc(max(14px,env(safe-area-inset-top)) + 70px) max(5vw,16px) 60px}
+#cat.on{display:block}
+.cw{max-width:980px;margin:0 auto}
+.cw input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 16px;font-size:16px;color:var(--ink);margin-bottom:26px}
+.grp h3{font:600 26px/1.1 Newsreader,Georgia,serif;margin:28px 0 10px;padding-top:12px;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.row:hover{background:var(--panel)}
+.row .mini{height:62px}
+.row b{display:block;font:600 18px/1.2 Newsreader,Georgia,serif}
+.row span{font-size:14px;color:var(--mute)}
+.row em{font-style:normal;font-size:14px;color:var(--mute);white-space:nowrap}
+.sample{font-size:13px;color:var(--mute);margin-top:30px}
+@media(max-width:600px){
+  .brand{font-size:15px;padding:0 8px 0 10px}
+  .seg{padding:0 11px;font-size:13px}
+  #sheet{top:auto;left:0;width:100%;height:88vh;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(102%)}
+  .big{width:48%}
+  .sh{padding:12px 22px 26px}
+  .sh h2{font-size:28px}
+  .row em{display:none}.row{grid-template-columns:40px minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.it.new{animation:none}#sheet,.cv{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage" aria-label="Lienzo de libros, arrastra para explorar"></div>
+
+<div class="bar">
+  <div class="pill"><span class="brand">La curaduría de Ines<small>libros que leí, amé y recomiendo</small></span>
+    <button class="seg" id="vCanvas" aria-pressed="true">Lienzo</button>
+    <button class="seg" id="vCat" aria-pressed="false">Catálogo</button>
+  </div>
+  <div class="pill" id="modes">
+    <button class="seg" id="mRand" aria-pressed="false">A la deriva</button>
+    <button class="seg" id="mConst" aria-pressed="true">Constelaciones</button>
+  </div>
+</div>
+<nav class="reading" id="reading" aria-label="Lo que estoy leyendo"></nav>
+<div class="hint" id="hint">Arrastra en cualquier dirección · toca un libro para abrir su ficha</div>
+
+<section id="cat" aria-label="Catálogo">
+  <div class="cw">
+    <input id="q" type="search" placeholder="Buscar título, autor o etiqueta" aria-label="Buscar en el catálogo">
+    <div id="list"></div>
+    <p class="sample">Libros reales, notas y fichas de ejemplo para el prototipo.</p>
+  </div>
+</section>
+
+<div id="veil"></div>
+<aside id="sheet" aria-hidden="true" aria-label="Ficha del libro">
+  <div class="shtop"><span></span><button class="ib" id="close" aria-label="Cerrar ficha">✕</button></div>
+  <div class="sh" id="sBody"></div>
+</aside>
+<canvas id="dust" aria-hidden="true"></canvas>
+
+<script>
+{
+const THEMES={peru:"Perú",poesia:"Poesía",ensayo:"Ensayo",diseno:"Diseño y color",novela:"Novela y cuento",ideas:"Ideas y espíritu"};
+const B=[
+["Los ríos profundos","José María Arguedas",1958,"peru","El quechua y el castellano peleándose dentro de cada frase.",["infancia","Andes","lengua"]],
+["La palabra del mudo","Julio Ramón Ribeyro",1973,"peru","Cuentos de gente que nunca sale en la foto. Releer en invierno.",["cuento","Lima","derrota"]],
+["La ciudad y los perros","Mario Vargas Llosa",1963,"peru","Lo leí en el colegio y me pareció otro libro al releerlo de adulta.",["colegio","violencia"]],
+["Un mundo para Julius","Alfredo Bryce Echenique",1970,"peru","Humor y clase social en la misma casa.",["Lima","clase","infancia"]],
+["Conversación en La Catedral","Mario Vargas Llosa",1969,"peru","La pregunta de siempre, contada a cuatro voces a la vez.",["política","estructura"]],
+["Trilce","César Vallejo",1922,"poesia","Un libro que rompe el idioma para ver qué hay dentro.",["vanguardia","Perú"]],
+["Los heraldos negros","César Vallejo",1919,"poesia","La puerta de entrada a Vallejo.",["Perú","duelo"]],
+["Ese puerto existe","Blanca Varela",1959,"poesia","Poesía seca y luminosa. Mi favorita de la lista.",["Perú","mujeres"]],
+["Árbol de Diana","Alejandra Pizarnik",1962,"poesia","Poemas mínimos, casi de una línea.",["brevedad","noche"]],
+["Residencia en la tierra","Pablo Neruda",1935,"poesia","El Neruda oscuro, antes del de los versos de amor.",["materia","Chile"]],
+["Ariel","Sylvia Plath",1965,"poesia","Ritmo cortante. Mejor leído en voz alta.",["voz","intensidad"]],
+["Una habitación propia","Virginia Woolf",1929,"ensayo","Dinero, espacio y tiempo para escribir. Sigue vigente.",["mujeres","escritura"]],
+["Modos de ver","John Berger",1972,"ensayo","Cambió cómo miro cualquier imagen, incluida la publicidad.",["imagen","mirada"]],
+["Sobre la fotografía","Susan Sontag",1977,"ensayo","Pensar antes de disparar.",["imagen","fotografía"]],
+["El laberinto de la soledad","Octavio Paz",1950,"ensayo","Identidad latinoamericana leída desde México.",["identidad","México"]],
+["Las venas abiertas de América Latina","Eduardo Galeano",1971,"ensayo","Un libro para discutir, no para estar de acuerdo.",["historia","política"]],
+["Diseño y comunicación visual","Bruno Munari",1968,"diseno","Juego y método en partes iguales.",["método","Italia"]],
+["La interacción del color","Josef Albers",1963,"diseno","El color nunca es uno solo: depende del vecino.",["color","Bauhaus"]],
+["El diseño de los objetos del futuro","Donald A. Norman",1988,"diseno","Mi libro de cabecera de UX, con todas sus puertas mal diseñadas.",["UX","objetos"]],
+["Pensar con tipos","Ellen Lupton",2004,"diseno","Manual de tipografía para volver siempre.",["tipografía","manual"]],
+["Filosofía del diseño","Vilém Flusser",1993,"diseno","Ensayos cortos sobre por qué hacemos cosas.",["teoría","objetos"]],
+["Pedro Páramo","Juan Rulfo",1955,"novela","Un pueblo de voces. Cortísimo y enorme.",["México","muertos"]],
+["Rayuela","Julio Cortázar",1963,"novela","El primer libro que me dejó elegir el orden de lectura.",["estructura","París"]],
+["Ficciones","Jorge Luis Borges",1944,"novela","Bibliotecas infinitas: la idea madre de esta web.",["laberintos","cuento"]],
+["La invención de Morel","Adolfo Bioy Casares",1940,"novela","Una isla, una máquina y una imagen que se repite.",["ciencia ficción","imagen"]],
+["Las olas","Virginia Woolf",1931,"novela","Seis voces como seis columnas de un mismo tablero.",["voz","estructura"]],
+["Cien años de soledad","Gabriel García Márquez",1967,"novela","Necesito el árbol genealógico al lado.",["familia","Colombia"]],
+["Cosmos","Carl Sagan",1980,"ideas","Divulgación con ternura.",["universo","divulgación"]],
+["La estructura de las revoluciones científicas","Thomas S. Kuhn",1962,"ideas","De aquí salió la palabra paradigma.",["ciencia","cambio"]],
+["El cisne negro","Nassim Nicholas Taleb",2007,"ideas","Para recordar que lo improbable también pasa.",["azar","riesgo"]],
+["Conversaciones con Dios","Neale Donald Walsch",1995,"ideas","Me encanta. Aún no lo termino, pero me ha atrapado. ||Sentí en varias páginas que realmente tenía esas conversaciones internas con Dios, conmigo misma, llámalo como quieras.|| Pero me gusta.",[],"now"],
+["Mujeres que corren con los lobos","Clarissa Pinkola Estés",1992,"ideas","",[],"queue"]
+].map((r,i)=>({id:i,title:r[0],author:r[1],year:r[2],theme:r[3],note:r[4],tags:r[5],now:r[6]==="now",queue:r[6]==="queue"}));
+
+const PAL=[["#1e3a8a","#f3efe6","#f5b83d"],["#c8442c","#fff6ea","#1b1b1b"],["#efe7d6","#1d1d1d","#c8442c"],["#2f5d50","#f4ecd8","#e9b44c"],
+["#151515","#f2f2f2","#e84a2f"],["#f2c94c","#1a1a1a","#2a4dd6"],["#7b2d43","#f7e9e1","#f2a65a"],["#d9d4c7","#2a2a2a","#2f5d50"],
+["#3c3a8f","#f4f1ff","#ff8a5b"],["#e8dccb","#5a2a1a","#a33a2a"],["#0f4c5c","#f3f0e8","#e36414"],["#f4f1ea","#111","#2335d9"]];
+const rnd=s=>{let x=Math.sin(s*9301+49297)*233280;return x-Math.floor(x)};
+const fit=(t,base)=>Math.max(base*.55,base*Math.min(1,15/Math.max(8,t.length*.8)));
+B.forEach(b=>{b.p=PAL[Math.floor(rnd(b.id+3)*PAL.length)];b.tpl=Math.floor(rnd(b.id+11)*5);b.r=.62+rnd(b.id+7)*.14});
+
+function cover(b,w){
+  const [bg,ink,ac]=b.p,h=w/b.r,s=w/200,ts=fit(b.title,30)*s,au=11.5*s,pad=16*s;
+  const T=`<div class="t" style="font-size:${ts}px;color:${ink}`, A=`<div class="a" style="font-size:${au}px;color:${ink}`;
+  let x='';
+  if(b.tpl===0) x=`${T};left:${pad}px;right:${pad}px;top:${pad*1.2}px;font-weight:600">${b.title}</div>${A};left:${pad}px;bottom:${pad}px;opacity:.85">${b.author}</div>`;
+  else if(b.tpl===1) x=`<div style="left:0;right:0;bottom:0;height:42%;background:${ac}"></div>${T};left:${pad}px;right:${pad}px;top:${pad*1.3}px;font-family:Archivo;font-weight:800;letter-spacing:-.02em;font-size:${ts*.85}px">${b.title}</div>${A};left:${pad}px;bottom:${pad}px;color:${bg}">${b.author}</div>`;
+  else if(b.tpl===2) x=`<div style="left:50%;top:30%;width:${w*.46}px;height:${w*.46}px;margin:-${w*.23}px;border-radius:50%;background:${ac}"></div>${T};left:${pad}px;right:${pad}px;bottom:${pad*2.6}px;text-align:center;font-style:italic">${b.title}</div>${A};left:0;right:0;bottom:${pad}px;text-align:center;opacity:.8">${b.author}</div>`;
+  else if(b.tpl===3) x=`<div style="left:0;right:0;top:0;height:46%;background:repeating-linear-gradient(90deg,${ac} 0 ${6*s}px,transparent ${6*s}px ${14*s}px)"></div>${T};left:${pad}px;right:${pad}px;top:52%;font-weight:600">${b.title}</div>${A};left:${pad}px;bottom:${pad}px">${b.author.toUpperCase()}</div>`;
+  else x=`<div style="inset:${9*s}px;border:${1.5*s}px solid ${ink};opacity:.5"></div>${A};left:0;right:0;top:${pad*1.7}px;text-align:center;letter-spacing:.08em">${b.author.toUpperCase()}</div>${T};left:${pad*1.4}px;right:${pad*1.4}px;top:38%;text-align:center">${b.title}</div><div style="left:50%;bottom:${pad*1.8}px;width:${8*s}px;height:${8*s}px;margin-left:-${4*s}px;background:${ac};transform:rotate(45deg)"></div>`;
+  return `<div class="cv" style="background:${bg};height:${h}px">${x}</div>`;
+}
+
+const stage=document.getElementById('stage');
+let mode='const',cols=[],COLW=200,GAP=24,ox=0,oy=0,vx=0,vy=0,stag=[];
+const pool=new Map();
+
+function build(){
+  COLW=innerWidth<600?140:innerWidth<1000?170:200;GAP=innerWidth<600?16:24;
+  const cell=b=>({b,h:COLW/b.r+(innerWidth<600?8:34)});
+  cols=[];
+  if(mode==='const'){
+    for(const k in THEMES){
+      const bs=B.filter(b=>b.theme===k).sort((a,b)=>(b.now*2+b.queue)-(a.now*2+a.queue)),half=Math.ceil(bs.length/2);
+      cols.push([{label:k,h:110},...bs.slice(0,half).map(cell)]);
+      if(bs.length>half) cols.push(bs.slice(half).map(cell));
+    }
+  }else{
+    const sh=[...B].sort((a,b)=>rnd(a.id*7+Date.now()%97)-rnd(b.id*7+Date.now()%97)),n=7;
+    for(let i=0;i<n;i++)cols.push([]);
+    sh.forEach((b,i)=>cols[i%n].push(cell(b)));
+  }
+  cols.forEach(c=>{c.H=c.reduce((s,x)=>s+x.h+GAP,0)});
+  stag=cols.map((c,i)=>Math.floor(rnd(i+1)*COLW*.9));
+  pool.forEach(e=>e.remove());pool.clear();
+}
+
+function render(){
+  const W=innerWidth,H=innerHeight,cw=COLW+GAP,n=cols.length,need=new Set();
+  const i0=Math.floor(-ox/cw)-1,i1=Math.ceil((W-ox)/cw)+1;
+  for(let i=i0;i<=i1;i++){
+    const ci=((i%n)+n)%n,col=cols[ci],x=i*cw+ox,y0=oy-stag[ci];
+    const k0=Math.floor((-y0-col.H)/col.H),k1=Math.ceil((H-y0)/col.H);
+    for(let k=k0;k<=k1;k++){
+      let y=y0+k*col.H;
+      col.forEach((c,j)=>{
+        const top=y;y+=c.h+GAP;
+        if(top>H||top+c.h<0)return;
+        const key=i+':'+k+':'+j;need.add(key);
+        let el=pool.get(key);
+        if(!el){
+          el=document.createElement('div');el.className='it new';el.style.width=COLW+'px';
+          if(c.label){el.innerHTML=`<div class="lbl"><b>${THEMES[c.label]}</b><span>${B.filter(b=>b.theme===c.label).length} libros</span></div>`}
+          else{el.dataset.b=c.b.id;el.innerHTML=cover(c.b,COLW)+(c.b.now?'<span class="now">Leyendo ahora</span>':c.b.queue?'<span class="now q">En cola</span>':'')+(innerWidth<600?'':`<div class="cap">${c.b.title} · ${c.b.year}</div>`)}
+          stage.appendChild(el);pool.set(key,el);
+        }
+        el.style.transform=`translate3d(${x}px,${top}px,0)`;
+      });
+    }
+  }
+  pool.forEach((e,k)=>{if(!need.has(k)){e.remove();pool.delete(k)}});
+}
+
+let down=null,moved=0,last=null,raf=0;
+function loop(){
+  if(!down&&(Math.abs(vx)>.05||Math.abs(vy)>.05)){ox+=vx;oy+=vy;vx*=.93;vy*=.93;render();raf=requestAnimationFrame(loop)}else raf=0;
+}
+const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
+const hint=document.getElementById('hint');
+stage.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:e.target};last={x:e.clientX,y:e.clientY,ts:performance.now()};moved=0;vx=vy=0;stage.setPointerCapture(e.pointerId);stage.classList.add('drag')});
+stage.addEventListener('pointermove',e=>{
+  if(!down)return;const dx=e.clientX-last.x,dy=e.clientY-last.y,now=performance.now(),dt=Math.max(1,now-last.ts);
+  ox+=dx;oy+=dy;moved+=Math.abs(dx)+Math.abs(dy);vx=dx/dt*16;vy=dy/dt*16;last={x:e.clientX,y:e.clientY,ts:now};render();
+  if(moved>40)hint.style.opacity=0;
+});
+stage.addEventListener('pointerup',e=>{
+  stage.classList.remove('drag');
+  if(down&&moved<6){const it=down.t.closest('[data-b]');if(it)openB(+it.dataset.b)}
+  else kick();
+  down=null;
+});
+stage.addEventListener('pointercancel',()=>{down=null;stage.classList.remove('drag')});
+stage.addEventListener('wheel',e=>{e.preventDefault();ox-=e.deltaX;oy-=e.deltaY;render()},{passive:false});
+addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeB();
+  if(document.getElementById('sheet').classList.contains('on')||catOn)return;
+  const m={ArrowLeft:[80,0],ArrowRight:[-80,0],ArrowUp:[0,80],ArrowDown:[0,-80]}[e.key];
+  if(m){ox+=m[0];oy+=m[1];render()}
+});
+
+/* sheet */
+const sheet=document.getElementById('sheet'),veil=document.getElementById('veil'),sBody=document.getElementById('sBody');let cur=null;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const noteHTML=n=>esc(n).replace(/\|\|(.+?)\|\|/g,'<span class="spoh">spoiler</span><span class="spo" role="button" tabindex="0" title="Toca para leer el spoiler">$1</span>');
+function openB(id){
+  const b=B[id];cur=b;
+  const bw=Math.min(180,innerWidth*.42);
+  sBody.innerHTML=`<div class="big" style="width:${bw}px">${cover(b,bw)}</div>
+  ${b.now?'<span class="nowc">Leyendo ahora</span>':''}
+  <h2>${b.title}</h2><p class="meta">${b.author} · ${b.year}</p>
+  ${b.note?`<p class="note">${noteHTML(b.note)}<span class="sig">— Ines</span></p>`:''}
+  <div id="react"></div>
+  ${b.id===30?'':'<p class="sample">Nota de ejemplo.</p>'}`;
+  renderReact();
+  sheet.classList.add('on');veil.classList.add('on');sheet.setAttribute('aria-hidden','false');sBody.scrollTop=0;document.getElementById('close').focus({preventScroll:true});
+}
+
+/* stardust close */
+const dust=document.getElementById('dust'),dx=dust.getContext('2d');let closing=false;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function closeB(){
+  if(!sheet.classList.contains('on')||closing)return;
+  veil.classList.remove('on');sheet.setAttribute('aria-hidden','true');
+  if(reduce){sheet.classList.remove('on');return}
+  closing=true;
+  const r=sheet.getBoundingClientRect(),D=950,dpr=Math.min(2,devicePixelRatio||1);
+  dust.width=innerWidth*dpr;dust.height=innerHeight*dpr;dx.setTransform(dpr,0,0,dpr,0,0);dx.imageSmoothingEnabled=false;
+  const cs=getComputedStyle(sheet),panel=cs.backgroundColor,ink=getComputedStyle(document.body).color,acc=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#2335d9';
+  const G=innerWidth<600?8:10,P=[],pick=()=>{const v=Math.random();return v<.5?panel:v<.68?ink:v<.86?cur.p[0]:acc};
+  for(let gx=0;gx<r.width;gx+=G)for(let gy=0;gy<r.height;gy+=G){
+    if(Math.random()<.45)continue;
+    const f=gx/r.width;
+    P.push({x:r.left+gx,y:r.top+gy,t:Math.max(0,((f+.3)/1.3)*D-60+Math.random()*120),vx:.04+Math.random()*.22,vy:-(.01+Math.random()*.12),life:420+Math.random()*700,c:pick()});
+  }
+  sheet.style.transition='none';sheet.classList.add('dissolve');
+  const t0=performance.now();
+  function frame(now){
+    const t=now-t0,p=Math.min(1,t/D);
+    sheet.style.setProperty('--p',p);
+    if(p>=1&&sheet.classList.contains('on')){sheet.classList.remove('on','dissolve');void sheet.offsetWidth;sheet.style.transition=''}
+    dx.clearRect(0,0,innerWidth,innerHeight);let alive=0;
+    for(const q of P){
+      const a=t-q.t;if(a<0){alive++;continue}if(a>q.life)continue;alive++;
+      const k=a/q.life,st=Math.ceil((1-k)*4)/4,sz=Math.max(2,Math.round(G*st)),
+        x=Math.round((q.x+q.vx*a)/4)*4,y=Math.round((q.y+q.vy*a-k*k*18)/4)*4;
+      dx.globalAlpha=Math.min(1,st+.15);dx.fillStyle=q.c;dx.fillRect(x+(G-sz)/2,y+(G-sz)/2,sz,sz);
+    }
+    if(alive||p<1)requestAnimationFrame(frame);else{dx.clearRect(0,0,innerWidth,innerHeight);closing=false}
+  }
+  requestAnimationFrame(frame);
+}
+document.getElementById('close').onclick=closeB;veil.onclick=closeB;
+
+/* reactions: shared via db when available, this browser otherwise */
+const OPTS=[['love','A mí también me encantó'],['notyet','Aún no lo leo'],['want','Lo quiero leer']];
+let db=null,ucap=null,uid=null,local=true,all=new Map(),wq=Promise.resolve(),typing=false,pending=false;
+let mine=(()=>{try{return JSON.parse(localStorage.getItem('estanteria-mine'))||{}}catch(e){return{}}})();
+const saveLocal=()=>{try{localStorage.setItem('estanteria-mine',JSON.stringify(mine))}catch(e){}};
+function agg(id){
+  const a={love:0,notyet:0,want:0,recs:[]};
+  const add=(u,bk)=>{const m=bk&&bk[id];if(!m)return;if(m.r&&a[m.r]!=null)a[m.r]++;if(typeof m.rec==='string'&&m.rec)a.recs.push({uid:u,text:m.rec.slice(0,160)})};
+  all.forEach((bk,u)=>{if(u!==uid)add(u,bk)});add(uid||'me',mine);return a;
+}
+function renderReact(){
+  const el=document.getElementById('react');if(!el||!cur)return;
+  if(typing){pending=true;return}
+  const a=agg(cur.id),m=mine[cur.id]||{};
+  el.innerHTML=`<h4>¿Y tú?</h4><div class="rgrid">${OPTS.map(([k,l])=>`<button class="rb" data-r="${k}" aria-pressed="${m.r===k}">${l}<span>${a[k]||''}</span></button>`).join('')}</div>
+  <div class="rec">${m.rec?`<p class="mine">Tu recomendación: “${esc(m.rec)}” <button class="lnk" data-del>Borrar</button></p>`
+  :`<details><summary>Te recomiendo otro…</summary><textarea id="recT" maxlength="160" rows="3" placeholder="¿Qué libro y por qué?" aria-label="Tu recomendación"></textarea><button class="send" data-send>Dejar recomendación</button></details>`}</div>
+  ${a.recs.length?`<div class="recs"><h5>Recomendaciones de quienes pasaron por aquí</h5>${a.recs.map(r=>`<p><b data-u="${esc(r.uid)}">${r.uid===(uid||'me')?'Tú':'Alguien'}</b>${esc(r.text)}</p>`).join('')}</div>`:''}
+  ${local?'<p class="sample">Tu respuesta se guarda solo en este navegador.</p>':''}`;
+  const ids=[...new Set(a.recs.map(r=>r.uid).filter(u=>u!==uid&&u!=='me'))];
+  if(ucap&&ids.length)ucap.profiles(ids).then(ps=>{el.querySelectorAll('b[data-u]').forEach(b=>{const p=ps&&ps[b.dataset.u];if(p&&b.textContent!=='Tú')b.textContent=p.name||'Alguien'})}).catch(()=>{});
+}
+function save(){
+  for(const k in mine){const m=mine[k];if(!m.r&&!m.rec)delete mine[k]}
+  renderReact();
+  if(local||!db){saveLocal();return}
+  wq=wq.then(()=>db.doc('reactions/'+uid).set({books:JSON.parse(JSON.stringify(mine))})).catch(e=>{if(e&&e.code==='invalid_argument'){local=true;saveLocal();renderReact()}});
+}
+sBody.addEventListener('click',e=>{
+  const sp=e.target.closest('.spo');if(sp){sp.classList.add('open');return}
+  if(!cur)return;const m=mine[cur.id]=mine[cur.id]||{};
+  const rb=e.target.closest('.rb');if(rb){m.r=m.r===rb.dataset.r?null:rb.dataset.r;save();return}
+  if(e.target.closest('[data-send]')){const t=document.getElementById('recT').value.trim();typing=false;if(t){m.rec=t.slice(0,160);save()}return}
+  if(e.target.closest('[data-del]')){delete m.rec;save()}
+});
+sBody.addEventListener('keydown',e=>{const sp=e.target.closest&&e.target.closest('.spo');if(sp&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sp.classList.add('open')}});
+sBody.addEventListener('focusin',e=>{if(e.target.id==='recT')typing=true});
+sBody.addEventListener('focusout',e=>{if(e.target.id==='recT'){typing=false;if(pending&&!e.target.value.trim()){pending=false;renderReact()}}});
+(async()=>{
+  try{if(!(window.claude&&claude.use))return;db=await claude.use('db');ucap=await claude.use('user');uid=ucap?await ucap.id():null}catch(e){return}
+  if(!db||!uid)return;
+  local=false;renderReact();
+  db.collection('reactions').onSnapshot(snap=>{
+    all=new Map(snap.docs.map(d=>[d.id,(d.data()||{}).books||{}]));
+    if(all.has(uid))mine=JSON.parse(JSON.stringify(all.get(uid)));
+    renderReact();
+  },()=>{local=true;renderReact()});
+})();
+
+/* reading now / queue */
+document.getElementById('reading').innerHTML=[['now','Leyendo ahora'],['queue','Lo siguiente']].map(([k,l])=>{const b=B.find(x=>x[k]);return b?`<button class="rd" data-id="${b.id}"><span style="height:42px;display:block">${cover(b,30)}</span><span><small>${l}</small><b>${b.title}</b></span></button>`:''}).join('');
+document.getElementById('reading').addEventListener('click',e=>{const r=e.target.closest('.rd');if(r)openB(+r.dataset.id)});
+/* modes and views */
+const setP=(a,b)=>{a.setAttribute('aria-pressed','true');b.setAttribute('aria-pressed','false')};
+const mR=document.getElementById('mRand'),mC=document.getElementById('mConst');
+mR.onclick=()=>{mode='rand';setP(mR,mC);build();render()};
+mC.onclick=()=>{mode='const';setP(mC,mR);build();render()};
+const cat=document.getElementById('cat'),vC=document.getElementById('vCanvas'),vK=document.getElementById('vCat'),q=document.getElementById('q'),modes=document.getElementById('modes');let catOn=false;
+vC.onclick=()=>{catOn=false;cat.classList.remove('on');setP(vC,vK);modes.style.visibility='visible'};
+vK.onclick=()=>{catOn=true;cat.classList.add('on');setP(vK,vC);modes.style.visibility='hidden';list()};
+function list(){
+  const s=q.value.trim().toLowerCase();
+  const hit=b=>!s||(b.title+' '+b.author+' '+b.tags.join(' ')+' '+THEMES[b.theme]).toLowerCase().includes(s);
+  const html=Object.keys(THEMES).map(k=>{
+    const bs=B.filter(b=>b.theme===k&&hit(b));if(!bs.length)return'';
+    return `<div class="grp"><h3>${THEMES[k]}</h3>${bs.map(b=>`<button class="row" data-id="${b.id}"><div class="mini">${cover(b,44)}</div><div><b>${b.title}</b><span>${b.author}</span></div><em>${b.year}</em></button>`).join('')}</div>`;
+  }).join('');
+  document.getElementById('list').innerHTML=html||'<p class="meta">Nada coincide con esa búsqueda.</p>';
+}
+q.addEventListener('input',list);
+document.getElementById('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)openB(+r.dataset.id)});
+
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{build();render()},150)});
+ox=innerWidth<600?12:40;oy=innerWidth<600?80:96;
+build();render();
+}
+</script>
+</body>
+</html>
