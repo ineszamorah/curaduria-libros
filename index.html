@@ -98,13 +98,21 @@ dt{color:var(--mute)}dd{margin:0}
 /* cierre: el panel se recoge como una ola, detrás va otra del color de la sección, y la portada vuelve a su sitio */
 #tide{position:fixed;z-index:29;display:none;pointer-events:none}
 #fly{position:fixed;z-index:41;left:0;top:0;margin:0;pointer-events:none;border-radius:2px;transform-origin:0 0;will-change:transform,opacity;box-shadow:0 24px 44px -14px rgba(0,0,0,.5)}
-#mute.rb{position:fixed;z-index:26;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:46px;height:46px;min-height:0;padding:0;justify-content:center;color:#1D1815;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-#mute .w path{fill:var(--panel);stroke:var(--line)}#mute.lit .w path{fill:var(--c);stroke:var(--c)}
+#mute.rb,#recos.rb{position:fixed;z-index:26;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:46px;height:46px;min-height:0;padding:0;justify-content:center;color:#1D1815;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#mute .w path,#recos .w path{fill:var(--panel);stroke:var(--line)}#mute.lit .w path,#recos.lit .w path{fill:var(--c);stroke:var(--c)}
+#recos.rb{right:calc(max(14px,env(safe-area-inset-right)) + 54px)}#recos .alt{position:relative;width:24px;height:24px}
+#recos .n{position:absolute;top:-3px;right:-4px;min-width:20px;height:20px;box-sizing:border-box;padding:0 5px;border-radius:10px;background:var(--marca);color:#fff;font-size:12px;line-height:20px;font-weight:600;text-align:center}
+.rl{list-style:none;margin:26px 0 0;padding:0}.rl li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:15px;align-items:start;padding:17px 0;border-top:1px solid var(--line)}
+.rl .lomo{display:block;height:62px;border-radius:3px 7px 7px 3px;background:linear-gradient(90deg,rgba(0,0,0,.2) 0 5px,transparent 5px) var(--c);color:#121212;font:600 24px/62px "Lau Sans Display",system-ui,sans-serif;text-align:center;padding-left:5px;box-sizing:border-box}
+.rl b{display:block;font-size:17px;line-height:1.4;font-weight:500;overflow-wrap:anywhere}.rl small{display:block;margin-top:5px;font-size:14px;line-height:1.45;color:var(--mute)}
+.vacio{margin:26px 0 0;padding-top:24px;border-top:1px solid var(--line);font-size:18px;line-height:1.5}.vacio span{display:block;margin-top:8px;font-size:16px;color:var(--mute)}
+.rd .lomo{display:grid;place-items:center;height:100%;background:var(--c);color:#121212}.rd .lomo svg{width:30px;height:30px}.ink .lomo{background:#121212;color:var(--c)}
+.rd[data-id="0"] .d b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 #mute .alt{position:relative;width:24px;height:24px}#mute .off{display:none}#mute[aria-pressed=true] .off{display:block}#mute[aria-pressed=true] .on{display:none}
 #mute[aria-pressed=true]:not(.lit) .w path{fill:var(--panel);stroke:var(--line)}
-#mute.rb:focus-visible{outline-color:var(--ink)}
+#mute.rb:focus-visible,#recos.rb:focus-visible{outline-color:var(--ink)}
 /* con la ficha abierta el botón se aparta para seguir a mano */
-@media(min-width:601px){body.ficha #mute{transform:translateX(-440px)}}
+@media(min-width:601px){body.ficha #mute,body.ficha #recos{transform:translateX(-440px)}}
 
 
 .reading{position:fixed;z-index:6;--bg:var(--panel);left:max(20px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));display:flex;background:var(--bg);border:1px solid var(--line);border-radius:22px;box-shadow:0 14px 34px -14px var(--shadow)}
@@ -162,6 +170,7 @@ dt{color:var(--mute)}dd{margin:0}
 <nav class="reading" id="reading" aria-label="Lo que estoy leyendo"></nav>
 <div class="hint" id="hint">Arrastra en cualquier dirección · toca un libro para abrir su ficha</div>
 
+<button id="recos" class="rb" type="button" style="--c:var(--mujer)"><svg class="w" aria-hidden="true"><path/></svg><svg class="alt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.500h4.500v15H4zM8.500 7.500H13v12H8.500zM13.600 8.600l3.900-1.100 3.300 11.300-3.900 1.100z"/></svg><span class="n" hidden></span></button>
 <button id="mute" class="rb" style="--c:var(--mujer)" aria-pressed="false"><svg class="w" aria-hidden="true"><path/></svg><svg class="alt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
 <div id="veil"></div><div id="tide" aria-hidden="true"></div>
 <aside id="sheet" tabindex="-1" inert aria-hidden="true" aria-label="Ficha del libro">
@@ -310,7 +319,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const TIT=new Map(B.map(b=>[b.title.split('. ')[0],b.id])),TITRE=new RegExp([...TIT.keys()].sort((a,b)=>b.length-a.length).join('|'),'g');
 const noteHTML=(n,yo)=>esc(n).replace(TITRE,t=>TIT.get(t)===yo?t:`<a class="lib" href="#" data-ir="${TIT.get(t)}">${t}</a>`).replace(/\|\|(.+?)\|\|/g,'<span class="spoh">spoiler</span><span class="spo" role="button" tabindex="0" title="Toca para leer el spoiler">$1</span>');
 function openB(id){
-  const b=byId(id);if(!b)return;stopClose();cur=b;document.body.classList.add('ficha');abierto=performance.now();clearTimeout(son);ult=b.id;Sonidos.tocar('abrir');sheet.inert=false;sheet.style.setProperty('--tint',`var(--${b.theme})`);
+  const b=byId(id);if(!b)return;stopClose();cur=b;sheet.setAttribute('aria-label','Ficha del libro');document.body.classList.add('ficha');abierto=performance.now();clearTimeout(son);ult=b.id;Sonidos.tocar('abrir');sheet.inert=false;sheet.style.setProperty('--tint',`var(--${b.theme})`);
   const bw=Math.min(300,innerWidth*.6);
   sBody.innerHTML=`<div class="big" style="background:var(--${b.theme})">${img(b,700,'Portada de '+b.title)}</div>
   ${b.now?'<span class="nowc">Leyendo ahora</span>':''}
@@ -466,6 +475,7 @@ function wavy(btn){
   new ResizeObserver(()=>{if(!id)draw()}).observe(btn);draw();
 }
 function renderReact(){
+  pintarRecs();
   const el=document.getElementById('react');if(!el||!cur)return;
   const a=agg(cur.id),m=mine[cur.id]||{};
   if(!el.firstElementChild){
@@ -486,14 +496,47 @@ function renderReact(){
   const ids=[...new Set(a.recs.map(r=>r.uid).filter(u=>u!==uid&&u!=='me'))];
   if(ucap&&ids.length)ucap.profiles(ids).then(ps=>{el.querySelectorAll('b[data-u]').forEach(b=>{const p=ps&&ps[b.dataset.u];if(p&&b.textContent!=='Tú')b.textContent=p.name||'Alguien'})}).catch(()=>{});
 }
+/* recomendados: lo que ha escrito la gente y todavía no está en la mesita. Cuando Inés lo lee y el libro entra en B, sale solo de la lista */
+let recEst='cargando';
+const ICO_REC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.500h4.500v15H4zM8.500 7.500H13v12H8.500zM13.600 8.600l3.900-1.100 3.300 11.300-3.900 1.100z"/></svg>';
+const llano=s=>' '+s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
+const EN_MESA=B.map(b=>llano(b.title.split('. ')[0]));
+function recomendados(){
+  const o=new Map(),add=(bk,yo)=>{for(const id in bk){const m=bk[id],b=byId(+id),x=typeof m?.rec==='string'?m.rec.trim().slice(0,160):'';if(!x||!b)continue;
+    const k=llano(x);if(k.length<4||o.has(k)||EN_MESA.some(t=>k.includes(t)))continue;o.set(k,{text:x,b,yo,t:m.t||''})}};
+  if(!local||recEst==='ok')all.forEach((bk,u)=>{if(u!==uid)add(bk,false)});
+  add(mine,true);
+  return[...o.values()].sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);
+}
+function listaHTML(){
+  const l=recomendados();
+  if(!l.length)return recEst==='ok'?'<p class="vacio">Aún no me han recomendado nada.<span>Abre un libro y cuéntame cuál leerías después.</span></p>'
+    :recEst==='cargando'?'<p class="vacio">Un momento, los estoy buscando.</p>':'<p class="vacio">Ahora mismo no puedo enseñarte los recomendados.<span>Prueba otra vez en un rato.</span></p>';
+  return`<ul class="rl">${l.map(r=>`<li><span class="lomo" style="--c:var(--${r.b.theme})" aria-hidden="true">${esc((r.text.match(/[\p{L}\d]/u)||['?'])[0].toUpperCase())}</span><span><b>${esc(r.text)}</b><small>${r.yo?'Lo recomiendas tú':'Me lo recomendaron'} en <a class="lib" href="#" data-ir="${r.b.id}">${r.b.title}</a></small></span></li>`).join('')}</ul>`;
+}
+function abrirRecs(){
+  stopClose();cur={id:0,theme:'mujer'};from=null;document.body.classList.add('ficha');abierto=performance.now();clearTimeout(son);Sonidos.tocar('abrir');sheet.inert=false;
+  sheet.style.setProperty('--tint','var(--mujer)');sheet.setAttribute('aria-label','Libros recomendados');
+  sBody.innerHTML=`<h2>Me los han recomendado</h2><p class="meta">Mis pendientes por leer. De aquí sale el próximo.</p><div id="lista">${listaHTML()}</div>`;
+  sheet.classList.add('on');veil.classList.add('on');sheet.setAttribute('aria-hidden','false');sBody.scrollTop=0;sheet.focus({preventScroll:true});
+}
+/* pone al día el número del icono, la lista si está abierta y «Lo siguiente» cuando no hay un libro elegido */
+function pintarRecs(){
+  const l=recomendados(),b=document.getElementById('recos'),n=b.querySelector('.n');
+  n.hidden=!l.length;n.textContent=l.length>99?'99+':l.length;
+  b.title='Libros recomendados';b.setAttribute('aria-label',l.length?`Libros recomendados sin leer: ${l.length}`:'Libros recomendados');
+  const li=document.getElementById('lista');if(li)li.innerHTML=listaHTML();
+  document.querySelectorAll('.rd[data-id="0"] .d').forEach(d=>{
+    d.innerHTML=l.length?`<b>${esc(l[0].text)}</b><span>Me lo han recomendado</span>`:recEst==='ok'?'<b>Aún no me han recomendado nada</b><span>¿Me dices uno?</span>':'<b>¿Me recomiendas uno?</b>'});
+}
 let sb=null;
 async function sbLoad(){
-  const {data,error}=await sb.from('reactions').select('book_id,user_id,reaction,rec');
+  const {data,error}=await sb.from('reactions').select('book_id,user_id,reaction,rec,updated_at');
   if(error)throw error;
   all=new Map();
-  for(const r of data){const bk=all.get(r.user_id)||{};bk[r.book_id]={r:r.reaction||null,rec:r.rec||''};all.set(r.user_id,bk)}
+  for(const r of data){const bk=all.get(r.user_id)||{};bk[r.book_id]={r:r.reaction||null,rec:r.rec||'',t:r.updated_at||''};all.set(r.user_id,bk)}
   if(all.has(uid))mine=JSON.parse(JSON.stringify(all.get(uid)));
-  renderReact();
+  recEst='ok';renderReact();
 }
 function save(id){
   for(const k in mine){const m=mine[k];if(!m.r&&!m.rec)delete mine[k]}
@@ -513,7 +556,7 @@ async function enviar(id,t){
   if(enviando)return;enviando=true;fallo=false;
   const remoto=SB_KEY&&!db;
   if(local&&remoto)await conectar();
-  if(!local||!remoto){const m=mine[id]=mine[id]||{},c=document.getElementById('recT');if(c&&cur?.id===id)c.value='';m.rec=t;save(id);await wq}
+  if(!local||!remoto){const m=mine[id]=mine[id]||{},c=document.getElementById('recT');if(c&&cur?.id===id)c.value='';m.rec=t;m.t=new Date().toISOString();save(id);await wq}
   if(local&&remoto){if(mine[id])delete mine[id].rec;saveLocal();fallo=cur?.id===id;renderReact();const c=document.getElementById('recT');if(c&&fallo)c.value=t}
   /* «¡Enviado!» solo sale cuando se ha guardado de verdad */
   if(mine[id]?.rec===t&&(!local||!remoto)){enviado=id;nuevo=true;renderReact()}
@@ -522,7 +565,7 @@ async function enviar(id,t){
 sBody.addEventListener('click',e=>{
   const li=e.target.closest('.lib');if(li){e.preventDefault();irA(+li.dataset.ir);return}
   const sp=e.target.closest('.spo');if(sp){sp.classList.add('open');return}
-  if(!cur)return;const m=mine[cur.id]=mine[cur.id]||{};
+  if(!cur?.id)return;const m=mine[cur.id]=mine[cur.id]||{};
   const rb=e.target.closest('.rb[data-r]');if(rb){m.r=m.r===rb.dataset.r?null:rb.dataset.r;save(cur.id);return}
   if(e.target.closest('[data-send]')){const t=document.getElementById('recT').value.trim();typing=false;if(t)enviar(cur.id,t.slice(0,160));return}
   if(e.target.closest('[data-del]')){delete m.rec;enviado=0;save(cur.id)}
@@ -547,7 +590,7 @@ sBody.addEventListener('focusout',e=>{if(e.target.id==='recT'){typing=false;if(p
   conectar();
 })();
 async function conectar(){
-  if(!SB_KEY||!window.supabase)return;
+  if(!SB_KEY||!window.supabase){recEst=SB_KEY?'fallo':'ok';pintarRecs();return}
   try{
     sb=sb||supabase.createClient(SB_URL,SB_KEY);
     let {data:{session}}=await sb.auth.getSession();
@@ -555,14 +598,14 @@ async function conectar(){
     uid=session.user.id;local=false;
     const old=mine;await sbLoad();
     if(!all.has(uid)&&Object.keys(old).length){mine=old;for(const k in old)save(+k)}
-  }catch(e){local=true;renderReact()}
+  }catch(e){local=true;if(recEst!=='ok')recEst='fallo';renderReact()}
 }
 
 /* reading now / queue */
 const reading=document.getElementById('reading');
 reading.innerHTML=[['now','Leyendo ahora'],['queue','Lo siguiente']].map(([k,l])=>{
-  const b=B.find(x=>x[k]);if(!b)return'';
-  const ly=(cls,hid)=>`<span class="ly ${cls}"${hid?' aria-hidden="true"':''}><span class="t">${l}${k==='now'?'<svg class="bk" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 3.500C7.800 2 4.800 1.700 1.500 2V13c3.300-.3 6.300 0 8.500 1.500 2.200-1.500 5.200-1.800 8.500-1.500V2C15.200 1.700 12.200 2 10 3.500z"/><path class="pg" vector-effect="non-scaling-stroke" d="M10 14.500V3.500C12 2.100 14.500 1.700 16 1.900V12.900C14.500 12.800 12 13.100 10 14.500"/></svg>':''}</span><span class="ph"><img src="${src(b,200)}" alt="" draggable="false"></span><span class="d"><b>${b.title}</b><span>${b.author}</span></span></span>`;
+  const b=B.find(x=>x[k])||(k==='queue'?{id:0,theme:'mujer'}:0);if(!b)return''; /* sin libro puesto, lo siguiente sale de los recomendados */
+  const ly=(cls,hid)=>`<span class="ly ${cls}"${hid?' aria-hidden="true"':''}><span class="t">${l}${k==='now'?'<svg class="bk" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 3.500C7.800 2 4.800 1.700 1.500 2V13c3.300-.3 6.300 0 8.500 1.500 2.200-1.500 5.200-1.800 8.500-1.500V2C15.200 1.700 12.200 2 10 3.500z"/><path class="pg" vector-effect="non-scaling-stroke" d="M10 14.500V3.500C12 2.100 14.500 1.700 16 1.900V12.900C14.500 12.800 12 13.100 10 14.500"/></svg>':''}</span><span class="ph">${b.id?`<img src="${src(b,200)}" alt="" draggable="false">`:`<span class="lomo">${ICO_REC}</span>`}</span><span class="d"><b>${b.title}</b><span>${b.author}</span></span></span>`;
   return `<button class="rd" data-id="${b.id}" style="--c:var(--${b.theme})">${ly('')}${ly('ink',1)}</button>`;
 }).join('');
 reading.insertAdjacentHTML('afterend','<div id="chip" aria-hidden="true"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 4C6.5 2.9 4.400 2.600 2 2.800V12.600c2.400-.2 4.500.1 6 1.200 1.500-1.100 3.600-1.400 6-1.200V2.800C11.600 2.600 9.500 2.900 8 4zM8 4v9.800"/></svg></span>Ver ficha<svg class="ar" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L10 2M4 2h6v6"/></svg></div>');
@@ -607,10 +650,12 @@ reading.insertAdjacentHTML('afterend','<div id="chip" aria-hidden="true"><span c
     el.addEventListener('pointercancel',()=>set(false));
     el.addEventListener('focus',()=>{if(el.matches(':focus-visible'))set(true,[el.offsetWidth/2,el.offsetHeight/2])});
     el.addEventListener('blur',()=>set(false));
-    el.addEventListener('click',()=>{openB(+el.dataset.id);chip.classList.remove('on');setTimeout(()=>set(false),300)});
+    el.addEventListener('click',()=>{+el.dataset.id?openB(+el.dataset.id):abrirRecs();chip.classList.remove('on');setTimeout(()=>set(false),300)});
   });
 }
-/* silenciar */
+/* recomendados y silenciar */
+wavy(document.getElementById('recos'));pintarRecs();
+document.getElementById('recos').addEventListener('click',()=>document.getElementById('lista')&&sheet.classList.contains('on')&&!closing?closeB():abrirRecs());
 {
   const b=document.getElementById('mute'),ver=()=>{b.setAttribute('aria-pressed',Sonidos.mudo);b.title=Sonidos.mudo?'Activar el sonido':'Silenciar'};
   b.setAttribute('aria-label','Silenciar los sonidos');wavy(b);ver();
