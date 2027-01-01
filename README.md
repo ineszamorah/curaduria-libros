@@ -15,6 +15,12 @@ Libros que leí, amé y recomiendo, en un lienzo infinito que se explora arrastr
 - **Cierre pixelado**: la ficha se deshace en píxeles al cerrarse.
 - **Catálogo**: vista de lista con búsqueda.
 
+## Portadas
+
+Fotos de los libros de Inés, enteras (3:4) y todas con el mismo filtro antiguo. Para añadir un libro:
+pasar la foto por `herramientas/filtro.py`, que deja los dos tamaños en `portadas/`, y sumar una línea
+a la lista `B` de `index.html` con un `id` nuevo (los `id` no se cambian: son la clave de las reacciones).
+
 ## Stack
 
 Un solo `index.html` con HTML, CSS y JavaScript sin dependencias (solo Google Fonts).
