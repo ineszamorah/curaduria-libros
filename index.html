@@ -512,27 +512,40 @@ function recomendados(){
   add(mine,true);
   return[...o.values()].sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);
 }
+/* portada, título y autor de lo que escribe la gente: los busca /api/portada. Si no está claro qué libro es, se queda el lomo con la inicial */
+const LIBROS=new Map(),PIDIENDO=new Set();
+const urlOk=u=>/^https:\/\/(covers\.openlibrary\.org|[a-z0-9-]+\.mzstatic\.com)\/[^"'<>\s]+$/.test(u||'');
+async function buscarLibros(l){
+  const f=l.filter(r=>!r.fijo&&!LIBROS.has(r.text)&&!PIDIENDO.has(r.text)).slice(0,40);f.forEach(r=>PIDIENDO.add(r.text));
+  const uno=async()=>{for(let r;r=f.shift();){try{const q=await fetch('/api/portada?q='+encodeURIComponent(r.text));if(!q.ok)throw 0;const {libro}=await q.json();
+    LIBROS.set(r.text,libro&&urlOk(libro.img)?libro:null);if(LIBROS.get(r.text))pintarRecs()}catch{LIBROS.set(r.text,null)}}};
+  await Promise.all([uno(),uno(),uno()]);
+}
+/* si la portada no carga, vuelve el lomo */
+document.addEventListener('error',e=>{const t=e.target.dataset?.de;if(t&&LIBROS.get(t)){LIBROS.set(t,null);pintarRecs()}},true);
+const lomo=r=>`<span class="lomo" style="--c:var(--${r.b.theme})" aria-hidden="true">${esc((r.text.match(/[\p{L}\d]/u)||['?'])[0].toUpperCase())}</span>`;
+const portada=r=>{const k=LIBROS.get(r.text);return k?`<img class="cub" src="${k.img}" data-de="${esc(r.text)}" alt="" draggable="false" referrerpolicy="no-referrer">`:lomo(r)};
 function listaHTML(){
   const l=recomendados();
   if(!l.length)return recEst==='ok'?'<p class="vacio">Aún no me han recomendado ninguno.<span>Abre un libro de la mesita y recomiéndame otro.</span></p>'
     :recEst==='cargando'?'<p class="vacio">Un momento, los estoy buscando.</p>':'<p class="vacio">Ahora mismo no puedo enseñarte los recomendados.<span>Prueba otra vez en un rato.</span></p>';
-  return`<ul class="rl">${l.map(r=>r.fijo?`<li><img class="cub" src="${src(r.fijo,44)}" alt=""><span><b>${r.fijo.title}</b><small>${r.fijo.author}</small></span></li>`:`<li><span class="lomo" style="--c:var(--${r.b.theme})" aria-hidden="true">${esc((r.text.match(/[\p{L}\d]/u)||['?'])[0].toUpperCase())}</span><span><b>${esc(r.text)}</b><small>${r.yo?'Lo has recomendado tú':'Recomendado'} en la ficha de <a class="lib" href="#" data-ir="${r.b.id}">${r.b.title}</a></small></span></li>`).join('')}</ul>`;
+  return`<ul class="rl">${l.map(r=>r.fijo?`<li><img class="cub" src="${src(r.fijo,44)}" alt=""><span><b>${r.fijo.title}</b><small>${r.fijo.author}</small></span></li>`:`<li>${portada(r)}<span><b>${esc(LIBROS.get(r.text)?.titulo||r.text)}</b><small>${LIBROS.get(r.text)?.autor?esc(LIBROS.get(r.text).autor)+'<br>':''}${r.yo?'Lo has recomendado tú':'Recomendado'} en la ficha de <a class="lib" href="#" data-ir="${r.b.id}">${r.b.title}</a></small></span></li>`).join('')}</ul>`;
 }
 function abrirRecs(){
   stopClose();cur={id:0,theme:'mujer'};from=null;document.body.classList.add('ficha');abierto=performance.now();clearTimeout(son);Sonidos.tocar('abrir');sheet.inert=false;
   sheet.style.setProperty('--tint','var(--mujer)');sheet.setAttribute('aria-label','Recomendados por leer');
   sBody.innerHTML=`<h2>Recomendados por leer</h2><p class="meta">Libros que me han recomendado y que aún no he leído.</p><div id="lista">${listaHTML()}</div>`;
-  sheet.classList.add('on');veil.classList.add('on');sheet.setAttribute('aria-hidden','false');sBody.scrollTop=0;sheet.focus({preventScroll:true});
+  sheet.classList.add('on');veil.classList.add('on');sheet.setAttribute('aria-hidden','false');sBody.scrollTop=0;sheet.focus({preventScroll:true});buscarLibros(recomendados());
 }
 /* pone al día el número del icono, la lista si está abierta y «Lo siguiente» cuando no hay un libro elegido */
 function pintarRecs(){
   const l=recomendados(),b=document.getElementById('recos'),n=b.querySelector('.n');
   n.hidden=!l.length;n.textContent=l.length>99?'99+':l.length;
   b.title='Recomendados por leer';b.setAttribute('aria-label',l.length?`Recomendados por leer: ${l.length}`:'Recomendados por leer');
-  const li=document.getElementById('lista');if(li)li.innerHTML=listaHTML();
-  const f=l[0]?.fijo;document.querySelectorAll('.rd[data-id="0"] .ph').forEach(x=>x.innerHTML=f?`<img src="${src(f,200)}" alt="" draggable="false">`:`<span class="lomo">${ICO_REC}</span>`);
+  const li=document.getElementById('lista');if(li){li.innerHTML=listaHTML();buscarLibros(l)}
+  const f=l[0]?.fijo,g=l[0]&&LIBROS.get(l[0].text),hay=document.querySelector('.rd[data-id="0"]');if(hay&&l[0])buscarLibros([l[0]]);document.querySelectorAll('.rd[data-id="0"] .ph').forEach(x=>x.innerHTML=f?`<img src="${src(f,200)}" alt="" draggable="false">`:g?portada(l[0]):`<span class="lomo">${ICO_REC}</span>`);
   document.querySelectorAll('.rd[data-id="0"] .d').forEach(d=>{
-    d.innerHTML=l.length?`<b>${esc(l[0].text)}</b><span>${f?f.author:'Recomendado'}</span>`:recEst==='ok'?'<b>Aún no me han recomendado nada</b><span>¿Me dices uno?</span>':'<b>¿Me recomiendas uno?</b>'});
+    d.innerHTML=l.length?`<b>${esc(g?.titulo||l[0].text)}</b><span>${f?f.author:esc(g?.autor||'Recomendado')}</span>`:recEst==='ok'?'<b>Aún no me han recomendado nada</b><span>¿Me dices uno?</span>':'<b>¿Me recomiendas uno?</b>'});
 }
 let sb=null;
 async function sbLoad(){
