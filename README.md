@@ -1,40 +1,28 @@
-# La curaduría de Ines
+# Mesita de noche
 
-Libros que leí, amé y recomiendo, en un lienzo infinito que se explora arrastrando.
+Libros que leí, subrayé y amé. Un lienzo infinito con la biblioteca de Inés Zamora.
 
-**Verla publicada:** https://curaduria-libros-ineszamora.vercel.app/
-
+**Publicada:** https://curaduria-libros-ineszamora.vercel.app/ (se despliega sola desde `main`)
 
 ## Qué hace
 
-- **Lienzo infinito**: columnas tipo masonry que se repiten sin borde (arrastrar, rueda o flechas).
-- **Constelaciones / A la deriva**: libros agrupados por tema o mezclados al azar.
-- **Ficha**: portada, título y una nota personal (con spoiler oculto que se revela al tocar).
-- **¿Y tú?**: reacciones (*A mí también me encantó*, *Aún no lo leo*, *Lo quiero leer*) y recomendaciones.
-- **Leyendo ahora / Lo siguiente**: tarjeta fija con la lectura actual y la siguiente en cola.
-- **Cierre pixelado**: la ficha se deshace en píxeles al cerrarse.
-- **Catálogo**: vista de lista con búsqueda.
+- **Entrada**: logo animado y botón Entrar (el navegador necesita ese gesto para dejar sonar la web).
+- **Lienzo infinito**: portadas apagadas que se encienden al pasar el cursor; se explora arrastrando, con la rueda o con las flechas.
+- **Ficha**: portada, comentario de Inés, «¿Lo has leído?» y «¿Me recomiendas otro?».
+- **Un libro lleva a otro**: los títulos que se nombran en un comentario se subrayan solos y abren su ficha.
+- **Sonidos** (`sonidos.js`): uno al pasar por un libro, otro al abrir y otro al cerrar, con botón de silenciar.
 
-## Portadas
+## Añadir un libro
 
-Fotos de los libros de Inés, enteras (3:4) y todas con el mismo filtro de foto antigua descolorida. Para añadir un libro:
-pasar la foto por `herramientas/filtro.py`, que deja los dos tamaños en `fotos/`, y sumar una línea
-a la lista `B` de `index.html` con un `id` nuevo (los `id` no se cambian: son la clave de las reacciones).
+Dejar en `portadas/` los dos tamaños de la portada recortada (`slug.webp` y `slug-g.webp`), añadir una línea a la lista `B`
+de `index.html` con un `id` nuevo (el siguiente es el 47) y su proporción en `AR`.
+Los `id` no se cambian nunca: son la clave de las reacciones. En un comentario, `||texto||` marca un spoiler.
 
 ## Stack
 
-Un solo `index.html` con HTML, CSS y JavaScript sin dependencias (solo Google Fonts).
-
-## Reacciones y recomendaciones
-
-- Como artifact de Claude: se guardan en la base de datos del artifact.
-- En GitHub Pages: se guardan en **Supabase** (`supabase.sql` crea la tabla y las reglas). Cada navegador
-  entra con una sesión anónima y solo puede tener una reacción por libro; solo puede editar o borrar lo suyo.
-- Sin Supabase configurado: se guardan en el `localStorage` de cada navegador.
-
-Para activar Supabase: ejecutar `supabase.sql` en el SQL Editor, activar *Anonymous sign-ins*
-en Authentication y pegar la publishable key en `SB_KEY` dentro de `index.html`.
+HTML, CSS y JavaScript sin dependencias propias. Tipografía Lau Sans (licencia OFL en `fuentes/`).
+Las reacciones y recomendaciones se guardan en Supabase (`supabase.sql` crea la tabla y las reglas).
 
 ## Verlo en local
 
-Abre `index.html` en el navegador.
+`python3 -m http.server` y abrir http://localhost:8000
