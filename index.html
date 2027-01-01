@@ -12,7 +12,7 @@
 /*
 VOICE: quiet archive, curatorial, objects first and words only on demand
 IDEA: a reading-room table that never ends: books laid out in loose columns you drag around
-PICTURE: the canvas itself, endless columns of her own cover photos, whole, all with the same aged-print grade
+PICTURE: the canvas itself, endless columns of her own cover photos, whole, all with the same soft faded-print grade
 COLOUR and TYPE: warm grey ground, near-black ink, one ultramarine accent; Newsreader for titles, Archivo for UI
 LAYOUT: full-bleed canvas, floating pill controls top, side sheet (bottom sheet on phone) for the ficha
 */
@@ -188,7 +188,7 @@ const rnd=s=>{let x=Math.sin(s*9301+49297)*233280;return x-Math.floor(x)};
 
 /* alt vacío donde el título ya está escrito al lado */
 function cover(b,w,alt=''){
-  return `<div class="cv" style="height:${w/R}px;background:${b.col}"><img src="portadas/${b.img}${w>=280||w*devicePixelRatio>560?'-g':''}.webp" alt="${alt}" width="900" height="1200" draggable="false" decoding="async"></div>`;
+  return `<div class="cv" style="height:${w/R}px;background:${b.col}"><img src="fotos/${b.img}${w>=280||w*devicePixelRatio>560?'-g':''}.webp" alt="${alt}" width="900" height="1200" draggable="false" decoding="async"></div>`;
 }
 
 const stage=document.getElementById('stage');

@@ -1,41 +1,37 @@
-"""Filtro antiguo de las portadas: el mismo para todas, sin recortar.
+"""Filtro de las portadas, igual para todas y sin recortar: foto antigua descolorida, limpia
+(sin grano, manchas, viñeta ni amarillo: a Inés le parecía sucio).
 
-Uso: python3 herramientas/filtro.py CARPETA_CON_FOTOS portadas
+Uso: python3 herramientas/filtro.py CARPETA_CON_FOTOS fotos
 Por cada foto deja dos WebP: nombre.webp (lienzo) y nombre-g.webp (ficha).
 Necesita Pillow y numpy.
 """
 import sys
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageFilter, ImageOps
+from PIL import Image, ImageOps
 
 TUMBADAS = {"tu-fertilidad", "apologia-de-socrates"}  # fotos hechas de lado
 W, H = 900, 1200
 
 
-def ruido(semilla, escala, desenfoque):
-    r = np.random.default_rng(semilla).normal(0, 1, (H // escala + 1, W // escala + 1))
-    im = Image.fromarray(r.astype("float32")).resize((W, H), Image.BICUBIC)
-    a = np.asarray(im.filter(ImageFilter.GaussianBlur(desenfoque)) if desenfoque else im)
-    return a / a.std()
-
-
-GRANO = ruido(1, 1, 0) * .6 + ruido(2, 2, 0) * .6
-MANCHA = ruido(3, 60, 0)  # desgaste suave del papel
-yy, xx = np.mgrid[0:H, 0:W]
-VINETA = np.clip(np.hypot((xx - W / 2) / (W / 2), (yy - H / 2) / (H / 2)) - .55, 0, 1) ** 1.6
+def limpiar(a):
+    """Iguala la luz: el blanco de la mesa (borde de la foto) pasa a ser el mismo en todas."""
+    borde = np.concatenate([a[:60].reshape(-1, 3), a[-40:].reshape(-1, 3), a[:, -50:].reshape(-1, 3)])
+    gris = borde[(borde.max(1) - borde.min(1)) < .16]
+    if len(gris) < 500:
+        gris = borde
+    luz = gris.mean(1)
+    mesa = gris[luz >= np.quantile(luz, .75)].mean(0)
+    return a * np.clip(np.array([.925, .90, .86]) / mesa, .9, 1.45)
 
 
 def filtro(im):
-    a = np.asarray(im).astype("float32") / 255
-    a = a ** .84                                                # un poco de luz
+    a = limpiar(np.asarray(im).astype("float32") / 255)
+    a = np.where(a > .8, .8 + .2 * np.tanh((a - .8) / .2), a)   # los blancos no se queman
+    a = np.clip(a, 0, 1) ** .88                                 # sombras abiertas
     luz = (a @ np.array([.299, .587, .114], "float32"))[..., None]
-    a = luz + (a - luz) * .72                                   # colores gastados
-    a = a + (a * a * (3 - 2 * a) - a) * .35                     # algo de contraste
-    a = a * np.array([1.0, .945, .82]) + np.array([.015, .008, 0])  # papel amarillento
-    a = np.array([.095, .07, .06]) + a * np.array([.885, .885, .86])  # negros lavados
-    a = a * (1 - .20 * VINETA[..., None])
-    a = a + (MANCHA * .012 + GRANO * .034)[..., None]
+    a = luz + (a - luz) * .80                                   # colores algo gastados
+    a = np.array([.13, .115, .12]) + a * np.array([.855, .86, .835])  # negros suaves, blanco crema
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype("uint8"))
 
 

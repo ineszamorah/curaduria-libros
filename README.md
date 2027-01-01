@@ -17,8 +17,8 @@ Libros que leí, amé y recomiendo, en un lienzo infinito que se explora arrastr
 
 ## Portadas
 
-Fotos de los libros de Inés, enteras (3:4) y todas con el mismo filtro antiguo. Para añadir un libro:
-pasar la foto por `herramientas/filtro.py`, que deja los dos tamaños en `portadas/`, y sumar una línea
+Fotos de los libros de Inés, enteras (3:4) y todas con el mismo filtro de foto antigua descolorida. Para añadir un libro:
+pasar la foto por `herramientas/filtro.py`, que deja los dos tamaños en `fotos/`, y sumar una línea
 a la lista `B` de `index.html` con un `id` nuevo (los `id` no se cambian: son la clave de las reacciones).
 
 ## Stack
