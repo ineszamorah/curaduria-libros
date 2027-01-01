@@ -83,6 +83,7 @@ dt{color:var(--mute)}dd{margin:0}
 .rec textarea{display:block;width:100%;border:0;border-radius:12px;background:#FCF7F2;color:#1D1815;font:16px/1.45 "Lau Sans",system-ui,sans-serif;padding:13px 15px;resize:vertical}
 .rec textarea::placeholder{color:#6A5D54;opacity:1}
 .rb.send{--c:var(--mujer);margin-top:14px;padding:0 22px;color:#121212}.send:not(.lit) .w path{fill:#fff;stroke:#fff}
+.aviso{font-size:15px;color:#F8E56B;margin:12px 0 0}
 .mine{font-size:15px;color:var(--mute);margin:0}
 .lnk{border:0;background:none;color:var(--acc);text-decoration:underline;cursor:pointer;font-size:14px;padding:6px}
 .recs{margin-top:18px}
@@ -311,7 +312,7 @@ function openB(id){
   <h2>${b.title}</h2><p class="meta">${b.author}</p>
   ${b.note?`<p class="note">${noteHTML(b.note,b.id)}<span class="sig">Inés</span></p>`:''}
   <div id="react"></div>`;
-  typing=pending=false;renderReact();
+  typing=pending=fallo=false;renderReact();
   sheet.classList.add('on');veil.classList.add('on');sheet.setAttribute('aria-hidden','false');sBody.scrollTop=0;sheet.focus({preventScroll:true});
 }
 
@@ -418,7 +419,7 @@ document.getElementById('close').onclick=closeB;veil.onclick=()=>{if(performance
 /* reactions: shared via db when available, this browser otherwise */
 /* los códigos (notyet, love, want) son los que admite la base de datos; aquí 'love' significa «Estoy por leerlo» */
 const OPTS=[['notyet','No','mundo'],['love','Estoy por leerlo','mujer'],['want','Me encantaría leerlo','mundo']];
-let db=null,ucap=null,uid=null,local=true,all=new Map(),wq=Promise.resolve(),typing=false,pending=false;
+let db=null,ucap=null,uid=null,local=true,all=new Map(),wq=Promise.resolve(),typing=false,pending=false,fallo=false,enviando=false;
 let mine=(()=>{try{return JSON.parse(localStorage.getItem('estanteria-mine'))||{}}catch(e){return{}}})();
 const saveLocal=()=>{try{localStorage.setItem('estanteria-mine',JSON.stringify(mine))}catch(e){}};
 function agg(id){
@@ -471,7 +472,7 @@ function renderReact(){
   if(typing){pending=true;return}
   const rest=document.getElementById('rest'),draft=document.getElementById('recT')?.value||'';
   rest.innerHTML=`<div class="rec"><h4>¿Me recomiendas otro?</h4>${m.rec?`<p class="mine">Tu recomendación: “${esc(m.rec)}” <button class="lnk" data-del>Borrar</button></p>`
-  :`<textarea id="recT" maxlength="160" rows="2" placeholder="Escribe solo el título o lo que quieras contar del libro" aria-label="Tu recomendación"></textarea><button class="rb send" data-send><svg class="w" aria-hidden="true"><path/></svg><span>Enviar</span></button>`}</div>
+  :`<textarea id="recT" maxlength="160" rows="2" placeholder="Escribe solo el título o lo que quieras contar del libro" aria-label="Tu recomendación"></textarea><button class="rb send" data-send><svg class="w" aria-hidden="true"><path/></svg><span>Enviar</span></button>${fallo?'<p class="aviso" role="alert">Ahora mismo no se ha podido enviar. Prueba otra vez en un rato.</p>':''}`}</div>
   ${a.recs.length?`<div class="recs"><h5>Recomendaciones de quienes pasaron por aquí</h5>${a.recs.map(r=>`<p><b data-u="${esc(r.uid)}">${r.uid===(uid||'me')?'Tú':'Alguien'}</b>${esc(r.text)}</p>`).join('')}</div>`:''}
   ${local?'<p class="sample">Tu respuesta se guarda solo en este navegador.</p>':''}`;
   const sd=rest.querySelector('.send');if(sd)wavy(sd);
@@ -501,12 +502,21 @@ function save(id){
   if(!db){saveLocal();return}
   wq=wq.then(()=>db.doc('reactions/'+uid).set({books:JSON.parse(JSON.stringify(mine))})).catch(e=>{if(e&&e.code==='invalid_argument'){local=true;saveLocal();renderReact()}});
 }
+/* una recomendación solo se da por enviada si llega a la base de datos; si no, se avisa y el texto se queda en la caja */
+async function enviar(id,t){
+  if(enviando)return;enviando=true;fallo=false;
+  const remoto=SB_KEY&&!db;
+  if(local&&remoto)await conectar();
+  if(!local||!remoto){const m=mine[id]=mine[id]||{},c=document.getElementById('recT');if(c&&cur?.id===id)c.value='';m.rec=t;save(id);await wq}
+  if(local&&remoto){if(mine[id])delete mine[id].rec;saveLocal();fallo=cur?.id===id;renderReact();const c=document.getElementById('recT');if(c&&fallo)c.value=t}
+  enviando=false;
+}
 sBody.addEventListener('click',e=>{
   const li=e.target.closest('.lib');if(li){e.preventDefault();irA(+li.dataset.ir);return}
   const sp=e.target.closest('.spo');if(sp){sp.classList.add('open');return}
   if(!cur)return;const m=mine[cur.id]=mine[cur.id]||{};
   const rb=e.target.closest('.rb[data-r]');if(rb){m.r=m.r===rb.dataset.r?null:rb.dataset.r;save(cur.id);return}
-  if(e.target.closest('[data-send]')){const t=document.getElementById('recT').value.trim();typing=false;document.getElementById('recT').value='';if(t){m.rec=t.slice(0,160);save(cur.id)}return}
+  if(e.target.closest('[data-send]')){const t=document.getElementById('recT').value.trim();typing=false;if(t)enviar(cur.id,t.slice(0,160));return}
   if(e.target.closest('[data-del]')){delete m.rec;save(cur.id)}
 });
 sBody.addEventListener('keydown',e=>{const sp=e.target.closest&&e.target.closest('.spo');if(sp&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sp.classList.add('open')}});
@@ -526,16 +536,19 @@ sBody.addEventListener('focusout',e=>{if(e.target.id==='recT'){typing=false;if(p
     }
     db=null;
   }
+  conectar();
+})();
+async function conectar(){
   if(!SB_KEY||!window.supabase)return;
   try{
-    sb=supabase.createClient(SB_URL,SB_KEY);
+    sb=sb||supabase.createClient(SB_URL,SB_KEY);
     let {data:{session}}=await sb.auth.getSession();
     if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
     uid=session.user.id;local=false;
     const old=mine;await sbLoad();
     if(!all.has(uid)&&Object.keys(old).length){mine=old;for(const k in old)save(+k)}
-  }catch(e){sb=null;local=true;renderReact()}
-})();
+  }catch(e){local=true;renderReact()}
+}
 
 /* reading now / queue */
 const reading=document.getElementById('reading');
