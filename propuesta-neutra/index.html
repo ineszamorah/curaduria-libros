@@ -258,13 +258,15 @@ function light(){
   let el=null;
   if(hov&&!tecla){if(mpx>=0)el=document.elementFromPoint(mpx,mpy)?.closest('.it')||null}
   else{let m=1e9;pool.forEach(e=>{const r=e.getBoundingClientRect(),d=Math.hypot(r.x+r.width/2-innerWidth/2,r.y+r.height/2-innerHeight*.45);if(d<m){m=d;el=e}})}
-  if(el!==lit){lit?.classList.remove('lit');el?.classList.add('lit');lit=el}
+  if(el!==lit){lit?.classList.remove('lit');el?.classList.add('lit');lit=el;
+    /* en táctil no hay cursor: el pin suena según los libros pasan por el centro al arrastrar */
+    if(!hov&&el&&((down&&moved>6)||raf)&&performance.now()-pinT>170&&Sonidos.tocar('pin'))pinT=performance.now()}
   if(hov&&!tecla){const s=el||(mpx>=0&&document.elementFromPoint(mpx,mpy)?.closest('.rd')),i=s?+(s.dataset.b||s.dataset.id):0;if(i!==sob){sob=i;pasar(i)}}
 }
 let lid=0;const relight=()=>{if(!lid)lid=requestAnimationFrame(()=>{lid=0;light()})};
 if(hov){addEventListener('pointermove',e=>{tecla=false;mpx=e.clientX;mpy=e.clientY;relight()});document.documentElement.addEventListener('pointerleave',()=>{mpx=-1;relight()})}
 
-let down=null,moved=0,last=null,raf=0;
+let down=null,moved=0,last=null,raf=0,pinT=0;
 function loop(){
   if(!down&&(Math.abs(vx)>.05||Math.abs(vy)>.05)){ox+=vx;oy+=vy;vx*=.93;vy*=.93;render();raf=requestAnimationFrame(loop)}else raf=0;
 }
@@ -570,7 +572,7 @@ reading.insertAdjacentHTML('afterend','<div id="chip" aria-hidden="true"><span c
   const b=document.getElementById('mute'),ver=()=>{b.setAttribute('aria-pressed',Sonidos.mudo);b.title=Sonidos.mudo?'Activar el sonido':'Silenciar'};
   b.setAttribute('aria-label','Silenciar los sonidos');wavy(b);ver();
   b.addEventListener('click',()=>{Sonidos.silenciar(!Sonidos.mudo);ver();if(!Sonidos.mudo)Sonidos.tocar('pin')});
-  addEventListener('pointerdown',()=>Sonidos.despertar());addEventListener('keydown',()=>Sonidos.despertar());
+  ['pointerdown','touchend','click','keydown'].forEach(t=>addEventListener(t,()=>Sonidos.despertar(),true)); /* iOS solo cuenta touchend y click */
 }
 /* entrada: se levanta como una ola y deja ver el tablero */
 {
@@ -589,7 +591,8 @@ reading.insertAdjacentHTML('afterend','<div id="chip" aria-hidden="true"><span c
       const aqui=e=>{const r=svg.getBoundingClientRect(),k=H/r.width;px=(e.clientX-r.left)*k;py=(e.clientY-r.top)*k};
       const cerca=()=>{let m=170,n=-1;L.forEach((l,i)=>{const d=Math.hypot(l.x-px,l.y-py);if(d<m){m=d;n=i}});return n};
       en.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;aqui(e);const n=cerca();if(n>=0&&n!==ult)salta(n)});
-      en.addEventListener('pointerdown',e=>{aqui(e);const n=cerca();if(n>=0){salta(n);Sonidos.tocar('pin')}if(e.pointerType!=='mouse')px=-1e4});
+      en.addEventListener('pointerdown',e=>{aqui(e);const n=cerca();if(n>=0)salta(n);if(e.pointerType!=='mouse')px=-1e4});
+      en.addEventListener('click',e=>{if(e.target.closest('#entrar'))return;aqui(e);if(cerca()>=0)Sonidos.tocar('pin',true);if(!matchMedia('(hover:hover)').matches)px=-1e4});
       en.addEventListener('pointerleave',()=>px=-1e4);
       let prev=t0;
       const paso=now=>{

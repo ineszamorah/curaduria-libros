@@ -7,10 +7,12 @@ const Sonidos=(()=>{
     abrir:[[0,440,587,.3,.03,.07],[.09,880,0,.4,.04,.022]],
     cerrar:[[0,587,392,.32,.03,.065],[.02,1174,784,.18,.03,.014]]
   };
-  const pintar=(c,dest,t0,cual)=>{
-    const s=c.createGain();s.connect(dest);
-    S[cual].forEach(([dt,f,fin,d,a,v])=>{
-      const o=c.createOscillator(),g=c.createGain(),t=t0+dt;o.frequency.setValueAtTime(f,t);if(fin)o.frequency.exponentialRampToValueAtTime(fin,t+d*.5);
+  /* los altavoces de móvil apenas dan graves: ahí abrir y cerrar suben de tono y de volumen */
+  const movil=matchMedia('(hover:none)').matches;
+  const pintar=(c,dest,t0,cual,peq=movil)=>{
+    const s=c.createGain(),tono=peq&&cual!=='pin'?1.6:1;s.gain.value=!peq?1:cual==='pin'?1.3:2.4;s.connect(dest);
+    S[cual].forEach(([dt,f0,fin0,d,a,v])=>{
+      const f=f0*tono,fin=fin0*tono, o=c.createOscillator(),g=c.createGain(),t=t0+dt;o.frequency.setValueAtTime(f,t);if(fin)o.frequency.exponentialRampToValueAtTime(fin,t+d*.5);
       g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d);
       o.connect(g).connect(s);o.start(t);o.stop(t+d+.05)});
     return s};
@@ -30,9 +32,10 @@ const Sonidos=(()=>{
     pintar,salida,despertar,callar,
     get mudo(){return mudo},
     silenciar(v){mudo=v;try{localStorage.setItem('mesita-mudo',v?'1':'0')}catch(e){}if(v)callar()},
-    tocar(cual){
+    /* gesto: viene de un clic o un toque, así que puede despertar el audio */
+    tocar(cual,gesto=cual!=='pin'){
       if(mudo)return false;
-      if(cual!=='pin')despertar();if(!c||(cual==='pin'&&c.state!=='running'))return false;
+      if(gesto)despertar();if(!c||(!gesto&&c.state!=='running'))return false;
       callar();act=pintar(c,sal,c.currentTime+.01,cual);return true}
   };
 })();
