@@ -42,7 +42,11 @@ button{font:inherit;color:inherit}
 #sheet.on{transform:none}
 .sh{flex:1;overflow-y:auto;padding:24px 28px 32px}
 .shtop{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 0}
-.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer;font-size:18px;display:grid;place-items:center}
+.ib{position:relative;width:48px;height:48px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--ink);transition:color .2s}
+.ib svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ib .bl{fill:transparent;stroke:var(--line);stroke-width:1.2;transition:fill .22s,stroke .22s}
+.ib .x{stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:transform .45s cubic-bezier(.3,1.6,.5,1);transform-origin:24px 24px}
+.ib.lit{color:#121212}.ib.lit .bl{fill:var(--tint,#fff);stroke:var(--tint,#fff)}.ib.lit .x{transform:rotate(90deg)}
 .big{margin:0 0 22px;border-radius:12px;padding:22px 0 0}.big .cv{width:88%!important;height:auto!important;aspect-ratio:3/4}
 .chip{display:inline-block;font-size:13px;font-weight:500;color:var(--acc);border:1px solid currentColor;border-radius:999px;padding:2px 10px;margin:0 6px 6px 0}
 .sh h2{font:600 34px/1.05 "Lau Sans Display",system-ui,sans-serif;margin:8px 0 6px;text-wrap:balance}
@@ -138,7 +142,7 @@ dt{color:var(--mute)}dd{margin:0}
 
 <div id="veil"></div>
 <aside id="sheet" aria-hidden="true" aria-label="Ficha del libro">
-  <div class="shtop"><span></span><button class="ib" id="close" aria-label="Cerrar ficha">✕</button></div>
+  <div class="shtop"><span></span><button class="ib" id="close" aria-label="Cerrar ficha"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="bl" d="M24 3a21 21 0 1 1 0 42a21 21 0 1 1 0-42z"/><path class="x" d="M18.5 18.5l11 11M29.5 18.5l-11 11"/></svg></button></div>
   <div class="sh" id="sBody"></div>
 </aside>
 <canvas id="dust" aria-hidden="true"></canvas>
@@ -258,7 +262,7 @@ const sheet=document.getElementById('sheet'),veil=document.getElementById('veil'
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const noteHTML=n=>esc(n).replace(/\|\|(.+?)\|\|/g,'<span class="spoh">spoiler</span><span class="spo" role="button" tabindex="0" title="Toca para leer el spoiler">$1</span>');
 function openB(id){
-  const b=byId(id);if(!b)return;cur=b;
+  const b=byId(id);if(!b)return;cur=b;sheet.style.setProperty('--tint',`var(--${b.theme})`);
   const bw=Math.min(300,innerWidth*.6);
   sBody.innerHTML=`<div class="big" style="background:var(--${b.theme})">${cover(b,bw,'Portada de '+b.title)}</div>
   ${b.now?'<span class="nowc">Leyendo ahora</span>':''}
@@ -304,6 +308,40 @@ function closeB(){
   requestAnimationFrame(frame);
 }
 document.getElementById('close').onclick=closeB;veil.onclick=closeB;
+/* la X: al pasar el ratón el círculo se vuelve una gota que ondula sin repetirse y se enciende con el color de la sección */
+{
+  const btn=document.getElementById('close'),path=btn.querySelector('.bl'),N=7;
+  let on=false,amp=0,v=0,id=0,prev=0;
+  const draw=t=>{
+    const p=[];
+    for(let i=0;i<N;i++){
+      const a=i/N*Math.PI*2+amp*t*.00035,
+        w=Math.sin(t*.0031+i*2.4)*.5+Math.sin(t*.0047+i*4.1)*.32+Math.sin(t*.0019+i*1.3)*.38,
+        r=21+amp*(2.4+w*2.9);
+      p.push([24+Math.cos(a)*r,24+Math.sin(a)*r]);
+    }
+    const k=4/3*Math.tan(Math.PI/2/N)/(2*Math.sin(2*Math.PI/N)),f=n=>n.toFixed(2); /* con amp 0 sale un círculo */
+    let d='M'+p[0].map(f);
+    for(let i=0;i<N;i++){
+      const a=p[(i+N-1)%N],b=p[i],c=p[(i+1)%N],e=p[(i+2)%N];
+      d+=`C${f(b[0]+(c[0]-a[0])*k)},${f(b[1]+(c[1]-a[1])*k)} ${f(c[0]-(e[0]-b[0])*k)},${f(c[1]-(e[1]-b[1])*k)} ${c.map(f)}`;
+    }
+    path.setAttribute('d',d+'z');
+  };
+  const tick=t=>{
+    const dt=Math.min(32,t-prev)/16;prev=t;
+    v+=((on?1:0)-amp)*.09*dt;v*=Math.pow(.8,dt);amp+=v*dt; /* muelle: entra y sale con un poco de rebote */
+    if(!on&&Math.abs(amp)<.004&&Math.abs(v)<.004){amp=v=0;draw(t);id=0;return}
+    draw(t);id=requestAnimationFrame(tick);
+  };
+  const set=s=>{on=s;btn.classList.toggle('lit',s);if(!reduce&&!id){prev=performance.now();id=requestAnimationFrame(tick)}};
+  btn.addEventListener('pointerenter',()=>set(true));
+  btn.addEventListener('pointerleave',()=>set(false));
+  btn.addEventListener('pointercancel',()=>set(false));
+  btn.addEventListener('focus',()=>{if(btn.matches(':focus-visible'))set(true)});
+  btn.addEventListener('blur',()=>set(false));
+  btn.addEventListener('click',()=>setTimeout(()=>set(false),250));
+}
 
 /* reactions: shared via db when available, this browser otherwise */
 const OPTS=[['love','A mí también me encantó'],['notyet','Aún no lo leo'],['want','Lo quiero leer']];
