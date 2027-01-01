@@ -104,7 +104,7 @@ dt{color:var(--mute)}dd{margin:0}
 #recos .n{position:absolute;top:-3px;right:-4px;min-width:20px;height:20px;box-sizing:border-box;padding:0 5px;border-radius:10px;background:var(--marca);color:#fff;font-size:12px;line-height:20px;font-weight:600;text-align:center}
 .rl{list-style:none;margin:26px 0 0;padding:0}.rl li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:15px;align-items:start;padding:17px 0;border-top:1px solid var(--line)}
 .rl .lomo{display:block;height:62px;border-radius:3px 7px 7px 3px;background:linear-gradient(90deg,rgba(0,0,0,.2) 0 5px,transparent 5px) var(--c);color:#121212;font:600 24px/62px "Lau Sans Display",system-ui,sans-serif;text-align:center;padding-left:5px;box-sizing:border-box}
-.rl b{display:block;font-size:17px;line-height:1.4;font-weight:500;overflow-wrap:anywhere}.rl small{display:block;margin-top:5px;font-size:14px;line-height:1.45;color:var(--mute)}
+.rl .cub{display:block;width:44px;height:auto;border-radius:3px}.rl b{display:block;font-size:17px;line-height:1.4;font-weight:500;overflow-wrap:anywhere}.rl small{display:block;margin-top:5px;font-size:14px;line-height:1.45;color:var(--mute)}
 .vacio{margin:26px 0 0;padding-top:24px;border-top:1px solid var(--line);font-size:18px;line-height:1.5}.vacio span{display:block;margin-top:8px;font-size:16px;color:var(--mute)}
 .rd .lomo{display:grid;place-items:center;height:100%;background:var(--c);color:#121212}.rd .lomo svg{width:30px;height:30px}.ink .lomo{background:#121212;color:var(--c)}
 .rd[data-id="0"] .d b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
@@ -500,34 +500,39 @@ function renderReact(){
 let recEst='cargando';
 const ICO_REC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.500h4.500v15H4zM8.500 7.500H13v12H8.500zM13.600 8.600l3.900-1.100 3.300 11.300-3.900 1.100z"/></svg>';
 const llano=s=>' '+s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
+/* recomendados que apunta Inés a mano (le llegan fuera de la web): siempre salen, los primeros */
+const APUNTADOS=[{title:'Siete breves lecciones de física',author:'Carlo Rovelli',img:'siete-breves-lecciones-de-fisica'}];
 const EN_MESA=B.map(b=>llano(b.title.split('. ')[0]));
 function recomendados(){
   const o=new Map(),add=(bk,yo)=>{for(const id in bk){const m=bk[id],b=byId(+id),x=typeof m?.rec==='string'?m.rec.trim().slice(0,160):'';if(!x||!b)continue;
-    const k=llano(x);if(k.length<4||o.has(k)||EN_MESA.some(t=>k.includes(t)))continue;o.set(k,{text:x,b,yo,t:m.t||''})}};
+    const k=llano(x);if(k.length<4||o.has(k)||yaFijo(k)||EN_MESA.some(t=>k.includes(t)))continue;o.set(k,{text:x,b,yo,t:m.t||''})}};
+  for(const a of APUNTADOS){const k=llano(a.title);if(!EN_MESA.includes(k))o.set(k,{text:a.title,fijo:a,t:''})}
+  const yaFijo=k=>APUNTADOS.some(a=>k.includes(llano(a.title)));
   if(!local||recEst==='ok')all.forEach((bk,u)=>{if(u!==uid)add(bk,false)});
   add(mine,true);
   return[...o.values()].sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);
 }
 function listaHTML(){
   const l=recomendados();
-  if(!l.length)return recEst==='ok'?'<p class="vacio">Aún no me han recomendado nada.<span>Abre un libro y cuéntame cuál leerías después.</span></p>'
+  if(!l.length)return recEst==='ok'?'<p class="vacio">Aún no me han recomendado ninguno.<span>Abre un libro de la mesita y recomiéndame otro.</span></p>'
     :recEst==='cargando'?'<p class="vacio">Un momento, los estoy buscando.</p>':'<p class="vacio">Ahora mismo no puedo enseñarte los recomendados.<span>Prueba otra vez en un rato.</span></p>';
-  return`<ul class="rl">${l.map(r=>`<li><span class="lomo" style="--c:var(--${r.b.theme})" aria-hidden="true">${esc((r.text.match(/[\p{L}\d]/u)||['?'])[0].toUpperCase())}</span><span><b>${esc(r.text)}</b><small>${r.yo?'Lo recomiendas tú':'Me lo recomendaron'} en <a class="lib" href="#" data-ir="${r.b.id}">${r.b.title}</a></small></span></li>`).join('')}</ul>`;
+  return`<ul class="rl">${l.map(r=>r.fijo?`<li><img class="cub" src="${src(r.fijo,44)}" alt=""><span><b>${r.fijo.title}</b><small>${r.fijo.author}</small></span></li>`:`<li><span class="lomo" style="--c:var(--${r.b.theme})" aria-hidden="true">${esc((r.text.match(/[\p{L}\d]/u)||['?'])[0].toUpperCase())}</span><span><b>${esc(r.text)}</b><small>${r.yo?'Lo has recomendado tú':'Recomendado'} en la ficha de <a class="lib" href="#" data-ir="${r.b.id}">${r.b.title}</a></small></span></li>`).join('')}</ul>`;
 }
 function abrirRecs(){
   stopClose();cur={id:0,theme:'mujer'};from=null;document.body.classList.add('ficha');abierto=performance.now();clearTimeout(son);Sonidos.tocar('abrir');sheet.inert=false;
-  sheet.style.setProperty('--tint','var(--mujer)');sheet.setAttribute('aria-label','Libros recomendados');
-  sBody.innerHTML=`<h2>Me los han recomendado</h2><p class="meta">Mis pendientes por leer. De aquí sale el próximo.</p><div id="lista">${listaHTML()}</div>`;
+  sheet.style.setProperty('--tint','var(--mujer)');sheet.setAttribute('aria-label','Recomendados por leer');
+  sBody.innerHTML=`<h2>Recomendados por leer</h2><p class="meta">Libros que me han recomendado y que aún no he leído.</p><div id="lista">${listaHTML()}</div>`;
   sheet.classList.add('on');veil.classList.add('on');sheet.setAttribute('aria-hidden','false');sBody.scrollTop=0;sheet.focus({preventScroll:true});
 }
 /* pone al día el número del icono, la lista si está abierta y «Lo siguiente» cuando no hay un libro elegido */
 function pintarRecs(){
   const l=recomendados(),b=document.getElementById('recos'),n=b.querySelector('.n');
   n.hidden=!l.length;n.textContent=l.length>99?'99+':l.length;
-  b.title='Libros recomendados';b.setAttribute('aria-label',l.length?`Libros recomendados sin leer: ${l.length}`:'Libros recomendados');
+  b.title='Recomendados por leer';b.setAttribute('aria-label',l.length?`Recomendados por leer: ${l.length}`:'Recomendados por leer');
   const li=document.getElementById('lista');if(li)li.innerHTML=listaHTML();
+  const f=l[0]?.fijo;document.querySelectorAll('.rd[data-id="0"] .ph').forEach(x=>x.innerHTML=f?`<img src="${src(f,200)}" alt="" draggable="false">`:`<span class="lomo">${ICO_REC}</span>`);
   document.querySelectorAll('.rd[data-id="0"] .d').forEach(d=>{
-    d.innerHTML=l.length?`<b>${esc(l[0].text)}</b><span>Me lo han recomendado</span>`:recEst==='ok'?'<b>Aún no me han recomendado nada</b><span>¿Me dices uno?</span>':'<b>¿Me recomiendas uno?</b>'});
+    d.innerHTML=l.length?`<b>${esc(l[0].text)}</b><span>${f?f.author:'Recomendado'}</span>`:recEst==='ok'?'<b>Aún no me han recomendado nada</b><span>¿Me dices uno?</span>':'<b>¿Me recomiendas uno?</b>'});
 }
 let sb=null;
 async function sbLoad(){
