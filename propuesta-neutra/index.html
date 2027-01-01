@@ -235,7 +235,7 @@ function render(){
 /* un libro a todo color: el que está bajo el cursor o, en pantallas táctiles, el más cercano al centro */
 const hov=matchMedia('(hover:hover) and (pointer:fine)').matches;let lit=null,mpx=-1,mpy=-1,tecla=false,son=0,ult=0,sob=0,abierto=0;
 /* suena al quedarse un momento sobre un libro, no al cruzarlo deprisa ni al arrastrar */
-const pasar=id=>{clearTimeout(son);if(!id){ult=0;return}if(id===ult)return;son=setTimeout(()=>{if(!down&&performance.now()-abierto>2600&&Sonidos.tocar(id,true))ult=id},140)};
+const pasar=id=>{clearTimeout(son);if(!id){ult=0;return}if(id===ult)return;son=setTimeout(()=>{if(!down&&performance.now()-abierto>900&&Sonidos.tocar(true))ult=id},140)};
 function light(){
   let el=null;
   if(hov&&!tecla){if(mpx>=0)el=document.elementFromPoint(mpx,mpy)?.closest('.it')||null}
@@ -280,7 +280,7 @@ const sheet=document.getElementById('sheet'),veil=document.getElementById('veil'
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const noteHTML=n=>esc(n).replace(/\|\|(.+?)\|\|/g,'<span class="spoh">spoiler</span><span class="spo" role="button" tabindex="0" title="Toca para leer el spoiler">$1</span>');
 function openB(id){
-  const b=byId(id);if(!b)return;stopClose();cur=b;document.body.classList.add('ficha');abierto=performance.now();clearTimeout(son);ult=b.id;Sonidos.tocar(b.id);sheet.inert=false;sheet.style.setProperty('--tint',`var(--${b.theme})`);
+  const b=byId(id);if(!b)return;stopClose();cur=b;document.body.classList.add('ficha');abierto=performance.now();clearTimeout(son);ult=b.id;Sonidos.tocar();sheet.inert=false;sheet.style.setProperty('--tint',`var(--${b.theme})`);
   const bw=Math.min(300,innerWidth*.6);
   sBody.innerHTML=`<div class="big" style="background:var(--${b.theme})">${img(b,700,'Portada de '+b.title)}</div>
   ${b.now?'<span class="nowc">Leyendo ahora</span>':''}
@@ -551,7 +551,7 @@ reading.insertAdjacentHTML('afterend','<div id="chip" aria-hidden="true"><span c
 {
   const b=document.getElementById('mute'),ver=()=>{b.setAttribute('aria-pressed',Sonidos.mudo);b.title=Sonidos.mudo?'Activar el sonido':'Silenciar'};
   b.setAttribute('aria-label','Silenciar los sonidos');wavy(b);ver();
-  b.addEventListener('click',()=>{Sonidos.silenciar(!Sonidos.mudo);ver();if(!Sonidos.mudo)Sonidos.tocar(cur&&document.body.classList.contains('ficha')?cur.id:37,true)});
+  b.addEventListener('click',()=>{Sonidos.silenciar(!Sonidos.mudo);ver();if(!Sonidos.mudo)Sonidos.tocar(true)});
   addEventListener('pointerdown',()=>Sonidos.despertar());addEventListener('keydown',()=>Sonidos.despertar());
 }
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{build();render()},150)});
