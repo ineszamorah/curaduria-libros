@@ -29,6 +29,7 @@ const Sonidos=(()=>{
   return{
     pintar,salida,despertar,callar,
     get mudo(){return mudo},
+    get activo(){return !!c&&c.state==='running'},
     silenciar(v){mudo=v;try{localStorage.setItem('mesita-mudo',v?'1':'0')}catch(e){}if(v)callar()},
     tocar(cual){
       if(mudo)return false;
