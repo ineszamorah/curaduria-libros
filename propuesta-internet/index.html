@@ -44,8 +44,8 @@ button{font:inherit;color:inherit}
 .shtop{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 0}
 .ib{position:relative;width:48px;height:48px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--ink);transition:color .2s}
 .ib svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.ib .bl{fill:transparent;stroke:var(--line);stroke-width:1.2;transition:fill .22s,stroke .22s}
-.ib .x{stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:transform .45s cubic-bezier(.3,1.6,.5,1);transform-origin:24px 24px}
+.ib .bl{fill:transparent;stroke:var(--line);stroke-width:1.2;transition:fill .35s ease,stroke .35s ease}
+.ib .x{stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:transform .6s cubic-bezier(.3,.9,.3,1);transform-origin:24px 24px}
 .ib.lit{color:#121212}.ib.lit .bl{fill:var(--tint,#fff);stroke:var(--tint,#fff)}.ib.lit .x{transform:rotate(90deg)}
 .big{margin:0 0 22px;border-radius:12px;padding:28px 0 32px}.big img{display:block;width:72%;height:auto;margin:0 auto;box-shadow:4px 16px 32px -6px rgba(0,0,0,.45)}
 .chip{display:inline-block;font-size:13px;font-weight:500;color:var(--acc);border:1px solid currentColor;border-radius:999px;padding:2px 10px;margin:0 6px 6px 0}
@@ -331,14 +331,14 @@ function closeB(){
 document.getElementById('close').onclick=closeB;veil.onclick=closeB;
 /* la X: al pasar el ratón el círculo se vuelve una gota que ondula sin repetirse y se enciende con el color de la sección */
 {
-  const btn=document.getElementById('close'),path=btn.querySelector('.bl'),N=7;
-  let on=false,amp=0,v=0,id=0,prev=0;
-  const draw=t=>{
+  const btn=document.getElementById('close'),path=btn.querySelector('.bl'),N=10;
+  let on=false,amp=0,v=0,id=0,prev=0,ph=0;
+  const draw=()=>{
     const p=[];
     for(let i=0;i<N;i++){
-      const a=i/N*Math.PI*2+amp*t*.00035,
-        w=Math.sin(t*.0031+i*2.4)*.5+Math.sin(t*.0047+i*4.1)*.32+Math.sin(t*.0019+i*1.3)*.38,
-        r=21+amp*(2.4+w*2.9);
+      const a=i/N*Math.PI*2,
+        w=Math.sin(a*2+ph)*.5+Math.sin(a*3-ph*.7+1.3)*.5+Math.sin(a+ph*.45+.6)*.25, /* ondas anchas que recorren el borde */
+        r=21+amp*(2.4+w*2.5);
       p.push([24+Math.cos(a)*r,24+Math.sin(a)*r]);
     }
     const k=4/3*Math.tan(Math.PI/2/N)/(2*Math.sin(2*Math.PI/N)),f=n=>n.toFixed(2); /* con amp 0 sale un círculo */
@@ -350,10 +350,10 @@ document.getElementById('close').onclick=closeB;veil.onclick=closeB;
     path.setAttribute('d',d+'z');
   };
   const tick=t=>{
-    const dt=Math.min(32,t-prev)/16;prev=t;
-    v+=((on?1:0)-amp)*.09*dt;v*=Math.pow(.8,dt);amp+=v*dt; /* muelle: entra y sale con un poco de rebote */
-    if(!on&&Math.abs(amp)<.004&&Math.abs(v)<.004){amp=v=0;draw(t);id=0;return}
-    draw(t);id=requestAnimationFrame(tick);
+    const dt=Math.max(0,Math.min(32,t-prev));prev=t;ph+=dt*.0017; /* la fase avanza sola: unos 4 s por vuelta */
+    const q=dt/16;v+=((on?1:0)-amp)*.022*q;v*=Math.pow(.76,q);amp+=v*q; /* entra y sale sin rebotes */
+    if(!on&&amp<.004){amp=v=0;draw();id=0;return}
+    draw();id=requestAnimationFrame(tick);
   };
   const set=s=>{on=s;btn.classList.toggle('lit',s);if(!reduce&&!id){prev=performance.now();id=requestAnimationFrame(tick)}};
   btn.addEventListener('pointerenter',()=>set(true));
