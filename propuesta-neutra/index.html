@@ -449,8 +449,8 @@ function renderReact(){
   el.querySelectorAll('.rb[data-r]').forEach(b=>{b.setAttribute('aria-pressed',m.r===b.dataset.r);b.querySelector('.n').textContent=a[b.dataset.r]||''});
   if(typing){pending=true;return}
   const rest=document.getElementById('rest'),draft=document.getElementById('recT')?.value||'';
-  rest.innerHTML=`<div class="rec"><h4>Te recomiendo otro</h4>${m.rec?`<p class="mine">Tu recomendación: “${esc(m.rec)}” <button class="lnk" data-del>Borrar</button></p>`
-  :`<textarea id="recT" maxlength="160" rows="2" placeholder="Escribe aquí el título y por qué te gustó" aria-label="Tu recomendación"></textarea><button class="rb send" data-send><svg class="w" aria-hidden="true"><path/></svg><span>Enviar</span></button>`}</div>
+  rest.innerHTML=`<div class="rec"><h4>¿Me recomiendas otro?</h4>${m.rec?`<p class="mine">Tu recomendación: “${esc(m.rec)}” <button class="lnk" data-del>Borrar</button></p>`
+  :`<textarea id="recT" maxlength="160" rows="2" placeholder="Escribe solo el título o lo que quieras contar del libro" aria-label="Tu recomendación"></textarea><button class="rb send" data-send><svg class="w" aria-hidden="true"><path/></svg><span>Enviar</span></button>`}</div>
   ${a.recs.length?`<div class="recs"><h5>Recomendaciones de quienes pasaron por aquí</h5>${a.recs.map(r=>`<p><b data-u="${esc(r.uid)}">${r.uid===(uid||'me')?'Tú':'Alguien'}</b>${esc(r.text)}</p>`).join('')}</div>`:''}
   ${local?'<p class="sample">Tu respuesta se guarda solo en este navegador.</p>':''}`;
   const sd=rest.querySelector('.send');if(sd)wavy(sd);
