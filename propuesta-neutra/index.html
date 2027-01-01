@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#F2E6DC">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mesita de noche · libros que leí, subrayé y amé</title>
 <meta name="claude:search" content="Lienzo infinito color crema con las portadas de una biblioteca personal, apagadas en reposo y a todo color al pasar el cursor. La ficha de cada libro se abre en negro con el color de su sección.">
@@ -125,11 +126,12 @@ dt{color:var(--mute)}dd{margin:0}
   .sh h2{font-size:26px}.big img{height:132px}
 }
 @media(prefers-reduced-motion:reduce){.it.new{animation:none}#sheet,.card,.card img{transition:none}.it.lit .card{transform:none}}
-/* entrada: el clic que los navegadores piden antes de dejar sonar nada. Solo con ratón y con el sonido puesto */
+/* entrada: portada con el logo. Su clic o toque es además el que los navegadores piden antes de dejar sonar nada */
 #entrada{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(30px,5vh,48px);background:#ED1C24;color:#fff;cursor:pointer;text-align:center}
 .entrando #entrada{display:flex}
 #entrada img{display:block;width:min(420px,64vw);height:auto;margin:0 auto 16px}
 #entrada p{margin:0;font-size:18px;line-height:26px;color:#fff}
+@media(max-width:600px){#entrada{padding:0 24px max(24px,env(safe-area-inset-bottom))}#entrada img{width:min(320px,78vw)}#entrada p{font-size:16px;line-height:24px}}
 #entrar.rb{--c:#FFD84D;min-height:52px;padding:0 32px;font-size:17px;color:#121212}
 #entrar:not(.lit) .w path{fill:#fff;stroke:#fff}
 </style>
@@ -139,7 +141,7 @@ dt{color:var(--mute)}dd{margin:0}
   <div><img src="logo/mesita-de-noche.svg" alt="Mesita de noche" draggable="false"><p>Libros que leí, subrayé y amé</p></div>
   <button id="entrar" class="rb" type="button"><svg class="w" aria-hidden="true"><path/></svg><span>Entrar</span></button>
 </div>
-<script>{let m;try{m=localStorage.getItem('mesita-mudo')}catch(e){}if(m!=='1'&&matchMedia('(hover:hover) and (pointer:fine)').matches)document.documentElement.classList.add('entrando')}</script>
+<script>document.documentElement.classList.add('entrando')</script>
 <div id="stage" aria-label="Lienzo de libros, arrastra para explorar"></div>
 
 <div class="bar">
@@ -572,9 +574,10 @@ reading.insertAdjacentHTML('afterend','<div id="chip" aria-hidden="true"><span c
   if(raiz.classList.contains('entrando')){
     const fondo=[...document.body.children].filter(e=>e!==en&&!e.inert&&!/SCRIPT|STYLE/.test(e.tagName));fondo.forEach(e=>e.inert=true);
     let ya=false;
+    const barra=document.querySelector('meta[name=theme-color]'),tono=barra.content;barra.content='#ED1C24';
     const fin=()=>raiz.classList.remove('entrando');
     const entrar=()=>{
-      if(ya)return;ya=true;removeEventListener('keydown',tec,true);fondo.forEach(e=>e.inert=false);en.style.pointerEvents='none';
+      if(ya)return;ya=true;barra.content=tono;removeEventListener('keydown',tec,true);fondo.forEach(e=>e.inert=false);en.style.pointerEvents='none';
       if(reduce)return fin();
       const t0=performance.now();
       (function f(now){
@@ -586,8 +589,6 @@ reading.insertAdjacentHTML('afterend','<div id="chip" aria-hidden="true"><span c
     const tec=e=>{if(/^(Tab|Shift|Control|Alt|Meta)$/.test(e.key)||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();e.stopPropagation();Sonidos.despertar();entrar()};
     wavy(document.getElementById('entrar'));
     en.addEventListener('click',()=>{Sonidos.despertar();entrar()});addEventListener('keydown',tec,true);
-    /* si el navegador ya deja sonar en esta web, no hace falta el clic: se abre sola */
-    setTimeout(()=>{if(Sonidos.activo)entrar()},1100);
   }
 }
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{build();render()},150)});
