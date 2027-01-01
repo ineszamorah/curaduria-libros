@@ -184,8 +184,8 @@ const B=[
 [42,"roba-como-un-artista","Roba como un artista","Austin Kleon","mente","","#2b2826"],
 [43,"brevisima-historia-del-tiempo","Brevísima historia del tiempo","Stephen Hawking y Leonard Mlodinow","mundo","","#5b3a70"],
 [44,"apologia-de-socrates","Apología de Sócrates. Menón. Crátilo","Platón","filosofia","","#8f2f30"],
-[45,"el-mundo-de-sofia","El mundo de Sofía","Jostein Gaarder","filosofia","","#2b459c"],
-[46,"filosofia-en-vinetas","Filosofía en viñetas","Michael F. Patton y Kevin Cannon","filosofia","","#4fae9c"]
+[45,"el-mundo-de-sofia","El mundo de Sofía","Jostein Gaarder","filosofia","A este llegué por culpa de Filosofía en viñetas, que me dejó con ganas de más. Sofía abre el buzón y se encuentra una pregunta: ¿quién eres? Y yo que pensaba que por correo solo llegaban facturas.","#2b459c"],
+[46,"filosofia-en-vinetas","Filosofía en viñetas","Michael F. Patton y Kevin Cannon","filosofia","Precioso. Me enamoró desde la primera página: la historia de la filosofía en cómic, con sus personajes y sus líos. Te pone a cuestionarlo todo, pero con tanta gracia que ni te enteras de que estás pensando. Me enganchó tanto que salí a por otro: El mundo de Sofía.","#4fae9c"]
 ].map(r=>({id:r[0],img:r[1],title:r[2],author:r[3],theme:r[4],note:r[5],col:r[6],now:r[7]==="now",queue:r[7]==="queue"}));
 const byId=id=>B.find(b=>b.id===id);
 const AR={"filosofia-en-vinetas": 0.718, "muchas-vidas": 0.657, "luna-roja": 0.683, "filosofia-andina": 0.724, "pariremos-con-placer": 0.639, "el-arte-de-filosofar": 0.669, "el-cerebro-del-nino": 0.639, "la-maternidad": 0.659, "la-vida-secreta-de-los-arboles": 0.663, "piensalo-otra-vez": 0.667, "tu-fertilidad": 0.818, "roba-como-un-artista": 1.0, "brevisima-historia-del-tiempo": 0.659, "conversaciones-con-dios": 0.658, "apologia-de-socrates": 0.663, "mujeres-que-corren-con-los-lobos": 0.652, "el-mundo-de-sofia": 0.681}; /* ancho/alto de cada portada: la tarjeta se adapta a ella */
@@ -305,7 +305,7 @@ function openB(id){
   sBody.innerHTML=`<div class="big" style="background:var(--${b.theme})">${img(b,700,'Portada de '+b.title)}</div>
   ${b.now?'<span class="nowc">Leyendo ahora</span>':''}
   <h2>${b.title}</h2><p class="meta">${b.author}</p>
-  ${b.note?`<p class="note">${noteHTML(b.note)}<span class="sig">— Ines</span></p>`:''}
+  ${b.note?`<p class="note">${noteHTML(b.note)}<span class="sig">Inés</span></p>`:''}
   <div id="react"></div>`;
   typing=pending=false;renderReact();
   sheet.classList.add('on');veil.classList.add('on');sheet.setAttribute('aria-hidden','false');sBody.scrollTop=0;sheet.focus({preventScroll:true});
