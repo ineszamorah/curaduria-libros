@@ -1,28 +1,39 @@
 # Mesita de noche
 
-Libros que leí, subrayé y amé. Un lienzo infinito con la biblioteca de Inés Zamora.
+**Libros que leí, subrayé y amé, en un lienzo infinito donde un libro te lleva a otro.**
 
-**Publicada:** https://curaduria-libros-ineszamora.vercel.app/ (se despliega sola desde `main`)
+👉 **[Ver la web publicada](https://curaduria-libros-ineszamora.vercel.app/)**
+
+Proyecto personal de Inés Zamora (2026-2027)
 
 ## Qué hace
 
-- **Entrada**: logo animado y botón Entrar (el navegador necesita ese gesto para dejar sonar la web).
-- **Lienzo infinito**: portadas apagadas que se encienden al pasar el cursor; se explora arrastrando, con la rueda o con las flechas.
-- **Ficha**: portada, comentario de Inés, «¿Lo has leído?» y «¿Me recomiendas otro?».
-- **Un libro lleva a otro**: los títulos que se nombran en un comentario se subrayan solos y abren su ficha.
-- **Sonidos** (`sonidos.js`): uno al pasar por un libro, otro al abrir y otro al cerrar, con botón de silenciar.
+- **Lienzo infinito**: las portadas se exploran arrastrando, con la rueda o con las flechas, y se encienden a todo color al pasar por encima.
+- **Un libro lleva a otro**: cada ficha tiene un comentario, y los títulos que se nombran en él están enlazados entre sí.
+- **Leyendo ahora y lo siguiente**: la lectura actual y la próxima, siempre a la vista.
+- **¿Lo has leído?**: quien visita la web puede responder y recomendar otro libro, sin registrarse.
+- **Sonidos**: uno al pasar por un libro, otro al abrirlo y otro al cerrarlo, con botón de silenciar.
+- Pensada para móvil y escritorio, y respeta la opción de reducir movimiento.
+
+## Tecnologías
+
+HTML · CSS · JavaScript sin frameworks · Web Audio · Supabase · Vercel · Tipografía Lau Sans (licencia OFL en `fuentes/`)
+
+## Verla en local
+
+    python3 -m http.server
+
+Y abrir http://localhost:8000
 
 ## Añadir un libro
 
-Dejar en `portadas/` los dos tamaños de la portada recortada (`slug.webp` y `slug-g.webp`), añadir una línea a la lista `B`
-de `index.html` con un `id` nuevo (el siguiente es el 47) y su proporción en `AR`.
-Los `id` no se cambian nunca: son la clave de las reacciones. En un comentario, `||texto||` marca un spoiler.
+1. Dejar en `portadas/` los dos tamaños de la portada recortada: `slug.webp` y `slug-g.webp`.
+2. Añadir una línea a la lista `B` de `index.html` con un `id` nuevo (el siguiente es el 47) y su proporción en `AR`.
 
-## Stack
+Los `id` no se cambian nunca: son la clave de las reacciones en Supabase (`supabase.sql` crea la tabla y las reglas). En un comentario, `||texto||` marca un spoiler.
 
-HTML, CSS y JavaScript sin dependencias propias. Tipografía Lau Sans (licencia OFL en `fuentes/`).
-Las reacciones y recomendaciones se guardan en Supabase (`supabase.sql` crea la tabla y las reglas).
+## Autora
 
-## Verlo en local
+**Inés Zamora** · Senior UX/UI Designer · [LinkedIn](https://www.linkedin.com/in/ines-zamora-herrera/)
 
-`python3 -m http.server` y abrir http://localhost:8000
+Idea, diseño y selección de libros propios.
