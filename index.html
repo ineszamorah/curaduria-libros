@@ -12,7 +12,7 @@
 @font-face{font-family:"Lau Sans";src:url(fuentes/LauSans-SemiBold.woff2);font-weight:500 800;font-display:swap}
 @font-face{font-family:"Lau Sans Display";src:url(fuentes/LauSansDisplay-Bold.woff2);font-weight:600 800;font-display:swap}
 /* tablero en crema, sin color; la ficha conserva el negro con el color de cada sección */
-:root{color-scheme:light;--bg:#F2E6DC;--ink:#1D1815;--mute:#6A5D54;--panel:#FCF7F2;--line:#DCCDC0;--acc:#1D1815;--on:#fff;--shadow:rgba(70,45,25,.35);
+:root{color-scheme:light;--marca:#6F3CC8;--bg:#F2E6DC;--ink:#1D1815;--mute:#6A5D54;--panel:#FCF7F2;--line:#DCCDC0;--acc:#1D1815;--on:#fff;--shadow:rgba(70,45,25,.35);
   --filosofia:#94BAF4;--mujer:#F8E56B;--mente:#A8EEBA;--mundo:#CFA3F8}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -28,7 +28,7 @@ button{font:inherit;color:inherit}
 .it.lit{z-index:2}.it.lit .card{box-shadow:0 18px 34px -14px var(--shadow);transform:translateY(-4px)}.it.lit .card img{opacity:1;filter:none}
 /* top controls */
 .bar{position:fixed;z-index:10;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none}
-.bar h1{pointer-events:auto;margin:0;display:grid;width:max-content;padding:8px 9px 7px;background:#ED1C24;border-radius:10px;color:#fff;box-shadow:0 12px 26px -14px var(--shadow)}
+.bar h1{pointer-events:auto;margin:0;display:grid;width:max-content;padding:8px 9px 7px;background:var(--marca);border-radius:10px;color:#fff;box-shadow:0 12px 26px -14px var(--shadow)}
 .bar h1 img{display:block;width:0;min-width:100%;height:auto}.bar h1 small{display:block;margin-top:6px;font:500 9px/1.2 "Lau Sans",system-ui,sans-serif;white-space:nowrap}
 .ib:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .hint{position:fixed;z-index:5;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;color:var(--mute);white-space:nowrap;pointer-events:none;transition:opacity .6s}
@@ -131,7 +131,7 @@ dt{color:var(--mute)}dd{margin:0}
 }
 @media(prefers-reduced-motion:reduce){.it.new{animation:none}#sheet,.card,.card img{transition:none}.it.lit .card{transform:none}}
 /* entrada: portada con el logo. El clic en Entrar es además el que los navegadores piden antes de dejar sonar nada */
-#entrada{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(30px,5vh,48px);padding:24px 24px max(28px,env(safe-area-inset-bottom));box-sizing:border-box;background:#ED1C24;color:#fff;user-select:none;-webkit-user-select:none;text-align:center}
+#entrada{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(30px,5vh,48px);padding:24px 24px max(28px,env(safe-area-inset-bottom));box-sizing:border-box;background:var(--marca);color:#fff;user-select:none;-webkit-user-select:none;text-align:center}
 #entrada>div:first-child{margin-top:auto}#entrada .pie{margin-top:auto;max-width:400px}#entrada .pie p{font-size:14px;line-height:21px;font-weight:400;text-wrap:balance}#entrada .pie .firma{margin-top:10px}
 @media(max-height:480px){#entrada{gap:16px;padding-top:16px;padding-bottom:14px}#letras{margin-bottom:8px}#entrada .pie{max-width:none}#entrada .pie p{line-height:19px}#entrada .pie .firma{margin-top:2px}}
 .entrando #entrada{display:flex}
@@ -615,7 +615,7 @@ reading.insertAdjacentHTML('afterend','<div id="chip" aria-hidden="true"><span c
   if(raiz.classList.contains('entrando')){
     const fondo=[...document.body.children].filter(e=>e!==en&&!e.inert&&!/SCRIPT|STYLE/.test(e.tagName));fondo.forEach(e=>e.inert=true);
     let ya=false,baile=0;
-    const barra=document.querySelector('meta[name=theme-color]'),tono=barra.content;barra.content='#ED1C24';
+    const barra=document.querySelector('meta[name=theme-color]'),tono=barra.content;barra.content='#6F3CC8';
     const fin=()=>{raiz.classList.remove('entrando');cancelAnimationFrame(baile)};
     /* las letras: un vaivén que recorre el logo, y de vez en cuando una da un saltito. Se apartan del cursor y saltan al tocarlas */
     const bailar=()=>{
