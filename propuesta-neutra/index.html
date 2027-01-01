@@ -127,11 +127,13 @@ dt{color:var(--mute)}dd{margin:0}
 }
 @media(prefers-reduced-motion:reduce){.it.new{animation:none}#sheet,.card,.card img{transition:none}.it.lit .card{transform:none}}
 /* entrada: portada con el logo. Su clic o toque es además el que los navegadores piden antes de dejar sonar nada */
-#entrada{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(30px,5vh,48px);background:#ED1C24;color:#fff;cursor:pointer;text-align:center}
+#entrada{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(30px,5vh,48px);padding:24px 24px max(28px,env(safe-area-inset-bottom));box-sizing:border-box;background:#ED1C24;color:#fff;cursor:pointer;text-align:center}
+#entrada>div:first-child{margin-top:auto}#entrada .pie{margin-top:auto;max-width:460px}#entrada .pie p{font-size:16px;line-height:24px;font-weight:500;text-wrap:balance}#entrada .pie .firma{margin-top:10px;font-size:14px;line-height:20px}
+@media(max-height:480px){#entrada{gap:16px;padding-top:16px;padding-bottom:14px}#entrada img{margin-bottom:8px}#entrada .pie{max-width:none}#entrada .pie p{font-size:14px;line-height:20px}#entrada .pie .firma{margin-top:2px}}
 .entrando #entrada{display:flex}
-#entrada img{display:block;width:min(420px,64vw);height:auto;margin:0 auto 16px}
+#entrada img{display:block;width:min(420px,64vw,64vh);height:auto;margin:0 auto 16px}
 #entrada p{margin:0;font-size:18px;line-height:26px;color:#fff}
-@media(max-width:600px){#entrada{padding:0 24px max(24px,env(safe-area-inset-bottom))}#entrada img{width:min(320px,78vw)}#entrada p{font-size:16px;line-height:24px}}
+@media(max-width:600px){#entrada img{width:min(320px,78vw,50vh)}#entrada p{font-size:16px;line-height:24px}}
 #entrar.rb{--c:#FFD84D;min-height:52px;padding:0 32px;font-size:17px;color:#121212}
 #entrar:not(.lit) .w path{fill:#fff;stroke:#fff}
 </style>
@@ -140,6 +142,7 @@ dt{color:var(--mute)}dd{margin:0}
 <div id="entrada" role="dialog" aria-label="Mesita de noche">
   <div><img src="logo/mesita-de-noche.svg" alt="Mesita de noche" draggable="false"><p>Libros que leí, subrayé y amé</p></div>
   <button id="entrar" class="rb" type="button"><svg class="w" aria-hidden="true"><path/></svg><span>Entrar</span></button>
+  <div class="pie"><p>Una selección de mi biblioteca: solo los libros que más me gustan y que te recomendaría.<br>¿Me recomiendas alguno?</p><p class="firma">Creado por Inés Zamora</p></div>
 </div>
 <script>document.documentElement.classList.add('entrando')</script>
 <div id="stage" aria-label="Lienzo de libros, arrastra para explorar"></div>
