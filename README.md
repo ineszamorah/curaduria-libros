@@ -1,34 +1,39 @@
-# La curaduría de Ines
+# Mesita de noche
 
-Libros que leí, amé y recomiendo, en un lienzo infinito que se explora arrastrando.
+**Libros que leí, subrayé y amé, en un lienzo infinito donde un libro te lleva a otro.**
 
-**Verla publicada:** https://curaduria-libros-ineszamora.vercel.app/
+👉 **[Ver la web publicada](https://curaduria-libros-ineszamora.vercel.app/)**
 
+Proyecto personal de Inés Zamora (2026-2027)
 
 ## Qué hace
 
-- **Lienzo infinito**: columnas tipo masonry que se repiten sin borde (arrastrar, rueda o flechas).
-- **Constelaciones / A la deriva**: libros agrupados por tema o mezclados al azar.
-- **Ficha**: portada, título y una nota personal (con spoiler oculto que se revela al tocar).
-- **¿Y tú?**: reacciones (*A mí también me encantó*, *Aún no lo leo*, *Lo quiero leer*) y recomendaciones.
-- **Leyendo ahora / Lo siguiente**: tarjeta fija con la lectura actual y la siguiente en cola.
-- **Cierre pixelado**: la ficha se deshace en píxeles al cerrarse.
-- **Catálogo**: vista de lista con búsqueda.
+- **Lienzo infinito**: las portadas se exploran arrastrando, con la rueda o con las flechas, y se encienden a todo color al pasar por encima.
+- **Un libro lleva a otro**: cada ficha tiene un comentario, y los títulos que se nombran en él están enlazados entre sí.
+- **Leyendo ahora y lo siguiente**: la lectura actual y la próxima, siempre a la vista.
+- **¿Lo has leído?**: quien visita la web puede responder y recomendar otro libro, sin registrarse.
+- **Sonidos**: uno al pasar por un libro, otro al abrirlo y otro al cerrarlo, con botón de silenciar.
+- Pensada para móvil y escritorio, y respeta la opción de reducir movimiento.
 
-## Stack
+## Tecnologías
 
-Un solo `index.html` con HTML, CSS y JavaScript sin dependencias (solo Google Fonts).
+HTML · CSS · JavaScript sin frameworks · Web Audio · Supabase · Vercel · Tipografía Lau Sans (licencia OFL en `fuentes/`)
 
-## Reacciones y recomendaciones
+## Verla en local
 
-- Como artifact de Claude: se guardan en la base de datos del artifact.
-- En GitHub Pages: se guardan en **Supabase** (`supabase.sql` crea la tabla y las reglas). Cada navegador
-  entra con una sesión anónima y solo puede tener una reacción por libro; solo puede editar o borrar lo suyo.
-- Sin Supabase configurado: se guardan en el `localStorage` de cada navegador.
+    python3 -m http.server
 
-Para activar Supabase: ejecutar `supabase.sql` en el SQL Editor, activar *Anonymous sign-ins*
-en Authentication y pegar la publishable key en `SB_KEY` dentro de `index.html`.
+Y abrir http://localhost:8000
 
-## Verlo en local
+## Añadir un libro
 
-Abre `index.html` en el navegador.
+1. Dejar en `portadas/` los dos tamaños de la portada recortada: `slug.webp` y `slug-g.webp`.
+2. Añadir una línea a la lista `B` de `index.html` con un `id` nuevo (el siguiente es el 47) y su proporción en `AR`.
+
+Los `id` no se cambian nunca: son la clave de las reacciones en Supabase (`supabase.sql` crea la tabla y las reglas). En un comentario, `||texto||` marca un spoiler.
+
+## Autora
+
+**Inés Zamora** · Senior UX/UI Designer · [LinkedIn](https://www.linkedin.com/in/ines-zamora-herrera/)
+
+Idea, diseño y selección de libros propios.
