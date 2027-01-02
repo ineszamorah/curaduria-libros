@@ -12,6 +12,7 @@ Proyecto personal de Inés Zamora (2026-2027)
 - **Un libro lleva a otro**: cada ficha tiene un comentario, y los títulos que se nombran en él están enlazados entre sí.
 - **Leyendo ahora y lo siguiente**: la lectura actual y la próxima, siempre a la vista.
 - **¿Lo has leído?**: quien visita la web puede responder y recomendar otro libro, sin registrarse.
+- **Recomendados por leer**: lo que recomienda la gente se junta en una lista, y `api/portada.js` busca sola la portada, el título y el autor (Apple Books y Open Library).
 - **Sonidos**: uno al pasar por un libro, otro al abrirlo y otro al cerrarlo, con botón de silenciar.
 - Pensada para móvil y escritorio, y respeta la opción de reducir movimiento.
 
